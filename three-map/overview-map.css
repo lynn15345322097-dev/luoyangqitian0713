@@ -1,0 +1,234 @@
+/* Directly integrated Three.js overview map — replaces the former simulated/iframe map. */
+#overviewMapViewer{position:absolute;inset:0;overflow:hidden;background:radial-gradient(circle at 68% 28%,rgba(255,255,255,.7),transparent 36%),linear-gradient(145deg,#e8e4da,#cfd5d0);isolation:isolate}
+#overviewMapViewer canvas{position:absolute;inset:0;width:100%!important;height:100%!important;display:block;outline:0;touch-action:none}
+#overviewMapViewer .ov3d-label-layer{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.ov3d-toolbar{position:absolute;left:16px;top:16px;z-index:15;display:flex;gap:6px;flex-wrap:wrap;max-width:calc(100% - 32px);padding:7px;border:1px solid rgba(107,78,48,.22);border-radius:16px;background:rgba(246,243,237,.84);backdrop-filter:blur(14px);box-shadow:0 10px 28px rgba(42,38,35,.12)}
+.ov3d-toolbar button,.ov3d-layer-pop button{height:32px;border:1px solid rgba(107,78,48,.16);border-radius:10px;background:rgba(255,255,255,.42);padding:0 10px;color:#65584d;font:600 11px/1 var(--sans,"Microsoft YaHei",sans-serif);cursor:pointer;transition:.18s ease}
+.ov3d-toolbar button:hover,.ov3d-toolbar button.active{background:#6b4e30;color:#fff;border-color:#6b4e30;transform:translateY(-1px)}
+.ov3d-layer-pop{position:absolute;left:16px;top:66px;z-index:16;width:190px;padding:12px;border:1px solid rgba(107,78,48,.22);border-radius:16px;background:rgba(246,243,237,.93);backdrop-filter:blur(16px);box-shadow:0 16px 34px rgba(42,38,35,.15);display:grid;gap:8px;transition:.2s ease}
+.ov3d-layer-pop[hidden]{display:none}.ov3d-layer-pop label{display:grid;grid-template-columns:12px 1fr auto;align-items:center;gap:8px;font:11px/1.35 var(--sans,"Microsoft YaHei",sans-serif);color:#5d5147}.ov3d-layer-pop i{width:10px;height:10px;border-radius:3px;background:#aaa}.ov3d-layer-pop i.building{background:#a9ada6}.ov3d-layer-pop i.green{background:#91aa8d}.ov3d-layer-pop i.ground{background:#d8d1c1}.ov3d-layer-pop i.site{background:#8f3c2e}.ov3d-layer-pop i.axis{background:#6b4e30}.ov3d-layer-pop input{accent-color:#6b4e30}
+.ov3d-mode-badge{position:absolute;right:16px;top:16px;z-index:12;max-width:250px;padding:10px 13px;border:1px solid rgba(107,78,48,.18);border-radius:14px;background:rgba(246,243,237,.79);backdrop-filter:blur(14px);box-shadow:0 10px 26px rgba(42,38,35,.1)}.ov3d-mode-badge b{display:block;color:#6b4e30;font:700 13px/1.2 var(--sans,"Microsoft YaHei",sans-serif)}.ov3d-mode-badge span{display:block;margin-top:4px;color:#7b7066;font:10px/1.55 var(--sans,"Microsoft YaHei",sans-serif)}
+.ov3d-loading,.ov3d-error{position:absolute;left:50%;top:50%;z-index:30;width:min(330px,78%);transform:translate(-50%,-50%);padding:18px 20px;border:1px solid rgba(107,78,48,.22);border-radius:18px;background:rgba(246,243,237,.94);box-shadow:0 22px 60px rgba(42,38,35,.18);font-family:var(--sans,"Microsoft YaHei",sans-serif;text-align:center}.ov3d-loading[hidden],.ov3d-error[hidden]{display:none}.ov3d-loading strong,.ov3d-error strong{display:block;font-size:14px;color:#453c35}.ov3d-loading span,.ov3d-error p{display:block;margin:7px 0 0;font-size:11px;line-height:1.6;color:#7b7066}.ov3d-progress{height:4px;margin-top:12px;border-radius:99px;background:rgba(107,78,48,.12);overflow:hidden}.ov3d-progress i{display:block;width:0;height:100%;background:#6b4e30;transition:width .2s}
+.ov3d-hint{position:absolute;left:16px;bottom:14px;z-index:12;display:flex;gap:10px;flex-wrap:wrap;padding:7px 10px;border:1px solid rgba(107,78,48,.15);border-radius:12px;background:rgba(246,243,237,.72);backdrop-filter:blur(10px);font:10px/1 var(--sans,"Microsoft YaHei",sans-serif);color:#786d63}.ov3d-hint span+span:before{content:"·";margin-right:10px;color:#a29486}
+.ov3d-status{position:absolute;right:16px;bottom:14px;z-index:13;max-width:330px;padding:7px 10px;border:1px solid rgba(107,78,48,.15);border-radius:12px;background:rgba(246,243,237,.78);backdrop-filter:blur(10px);font:10px/1.4 var(--sans,"Microsoft YaHei",sans-serif);color:#6b4e30;text-align:right}
+.ov3d-site-card{position:absolute;right:16px;bottom:54px;z-index:18;width:min(300px,48%);padding:17px;border:1px solid rgba(107,78,48,.23);border-radius:18px;background:rgba(246,243,237,.94);box-shadow:0 20px 42px rgba(42,38,35,.17);font-family:var(--sans,"Microsoft YaHei",sans-serif}.ov3d-site-card[hidden]{display:none}.ov3d-site-card .close{position:absolute;right:10px;top:8px;width:28px;height:28px;padding:0;border:0;background:transparent;font-size:22px;cursor:pointer;color:#7f7266}.ov3d-site-card small{color:#8f3c2e;font-size:10px;letter-spacing:.08em}.ov3d-site-card h3{margin:6px 0 3px;font-family:var(--calligraphy,"Songti SC",serif);font-size:27px;color:#3f3731}.ov3d-site-card .real{margin:0;color:#8a7e72;font-size:10px}.ov3d-site-card .insight{margin:10px 0 0;color:#62574e;font-size:11px;line-height:1.65}.ov3d-site-card .meta{display:flex;gap:6px;margin-top:10px}.ov3d-site-card .meta span{border:1px solid rgba(107,78,48,.18);border-radius:99px;padding:4px 8px;color:#6b4e30;font-size:9px}
+.ov3d-compare{position:absolute;left:50%;bottom:52px;z-index:17;width:min(500px,62%);transform:translateX(-50%);padding:10px 14px;border:1px solid rgba(107,78,48,.2);border-radius:16px;background:rgba(246,243,237,.88);box-shadow:0 12px 28px rgba(42,38,35,.13);backdrop-filter:blur(14px)}.ov3d-compare[hidden]{display:none}.ov3d-compare .labels{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;color:#75695e;font:10px var(--sans,"Microsoft YaHei",sans-serif)}.ov3d-compare .labels b{color:#6b4e30}.ov3d-compare input{width:100%;accent-color:#6b4e30}
+.ov3d-selection-box{position:absolute;z-index:25;border:1px solid #8f3c2e;background:rgba(143,60,46,.13);pointer-events:none}.ov3d-selection-box[hidden]{display:none}
+.ov3d-site-label{display:flex;align-items:center;gap:5px;transform:translate(-50%,-100%);padding:5px 7px;border:1px solid rgba(80,63,48,.24);border-radius:999px;background:rgba(246,243,237,.88);box-shadow:0 5px 14px rgba(42,38,35,.1);color:#4d433b;font:700 10px/1 var(--sans,"Microsoft YaHei",sans-serif);white-space:nowrap;transition:opacity .2s,filter .2s,transform .2s}.ov3d-site-label .num{display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#8f3c2e;color:#fff;font-size:8px}.ov3d-site-label .grade{font-size:8px;color:#8c7f73}.ov3d-site-label.selected{transform:translate(-50%,-105%) scale(1.12);border-color:#8f3c2e}.ov3d-site-label.dim{opacity:.22}.ov3d-site-label.evidence-b{border-style:dashed}.ov3d-site-label.evidence-c{border-style:dotted;opacity:.64}
+#overviewMapViewer.box-mode canvas{cursor:crosshair}
+@media(max-width:1100px){.ov3d-mode-badge{display:none}.ov3d-site-card{width:250px}.ov3d-hint{display:none}.ov3d-compare{width:70%}}
+
+
+/* Archive-to-map visual continuity: paper grid, measurement frame and evidence notation. */
+#overviewMapViewer:before{
+  content:"";position:absolute;inset:0;z-index:2;pointer-events:none;opacity:.26;
+  background-image:linear-gradient(rgba(84,70,56,.085) 1px,transparent 1px),linear-gradient(90deg,rgba(84,70,56,.085) 1px,transparent 1px);
+  background-size:44px 44px;mix-blend-mode:multiply;
+  -webkit-mask-image:linear-gradient(to bottom,rgba(0,0,0,.72),transparent 78%);mask-image:linear-gradient(to bottom,rgba(0,0,0,.72),transparent 78%);
+}
+#overviewMapViewer:after{
+  content:"ARCHAEOLOGICAL GIS · AXIS / 01—07";position:absolute;inset:11px;z-index:3;pointer-events:none;
+  border:1px dashed rgba(107,78,48,.27);padding:10px 12px;color:rgba(107,78,48,.66);font:700 9px/1 var(--sans,"Microsoft YaHei",sans-serif);letter-spacing:.16em;
+  clip-path:polygon(0 0,43% 0,43% 36px,100% 36px,100% 100%,0 100%);
+}
+.ov3d-toolbar,.ov3d-layer-pop,.ov3d-mode-badge,.ov3d-site-card,.ov3d-compare,.ov3d-hint,.ov3d-status{border-radius:3px;border-style:solid}
+.ov3d-toolbar{border-top:3px solid #7b302f;background:rgba(238,232,209,.90)}
+.ov3d-toolbar:before{content:"MAP TOOLS";align-self:center;padding:0 5px;color:#7b302f;font:700 8px/1 var(--sans,"Microsoft YaHei",sans-serif);letter-spacing:.12em}
+.ov3d-mode-badge{border-left:3px solid #7b302f;background:rgba(238,232,209,.88)}
+.ov3d-site-card{border-left:4px solid #7b302f;background:rgba(238,232,209,.96)}
+.ov3d-site-card small:before{content:"EVIDENCE NODE · ";letter-spacing:.08em}
+.ov3d-site-label{border-radius:3px;background:rgba(238,232,209,.91)}
+.ov3d-site-label .num{border-radius:2px;background:#7b302f}
+.ov3d-site-label:after{content:"";position:absolute;left:50%;top:100%;height:14px;border-left:1px dashed rgba(107,78,48,.45)}
+.ov3d-site-label.evidence-b{border-style:dashed}.ov3d-site-label.evidence-c{border-style:dotted}
+.ov3d-loading,.ov3d-error{border-radius:3px;border-top:4px solid #7b302f;background:rgba(238,232,209,.96)}
+.ov3d-progress{border-radius:0}.ov3d-progress i{background:#7b302f}
+
+.ov3d-coordinate-rail{position:absolute;right:16px;top:92px;z-index:14;width:176px;display:grid;gap:5px;padding:7px;border:1px solid rgba(107,78,48,.22);background:rgba(238,232,209,.91);box-shadow:0 12px 28px rgba(42,38,35,.12);backdrop-filter:blur(12px)}
+.ov3d-coordinate-rail button{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;padding:6px 7px;border:1px solid rgba(107,78,48,.14);background:rgba(255,255,255,.36);color:#4d433b;text-align:left;cursor:pointer;font-family:var(--sans,"Microsoft YaHei",sans-serif)}
+.ov3d-coordinate-rail button:hover{border-color:#7b302f;background:#fff}.ov3d-coordinate-rail b{font-size:10px}.ov3d-coordinate-rail span{font-size:8px;color:#84776c;white-space:nowrap}.ov3d-coordinate-rail .inside{border-left:4px solid #7b302f}.ov3d-coordinate-rail .outside{border-left:4px solid #b4864d;opacity:.78}
+.ov3d-axis-overview{position:absolute;inset:0;z-index:50;display:grid;place-items:center;padding:22px;background:rgba(31,27,23,.55);backdrop-filter:blur(8px)}.ov3d-axis-overview[hidden]{display:none}.ov3d-axis-overview article{position:relative;width:min(880px,94%);height:min(720px,92%);display:grid;grid-template-columns:minmax(220px,300px) 1fr;overflow:hidden;border:1px solid #b6a78c;background:#eee8dc;box-shadow:0 28px 80px rgba(0,0,0,.28)}.ov3d-axis-overview header{padding:30px 24px;border-right:1px solid #cabda5}.ov3d-axis-overview header small{color:#7b302f;letter-spacing:.12em}.ov3d-axis-overview h3{margin:12px 0;font:700 27px/1.2 var(--calligraphy,"Songti SC",serif);color:#3f3731}.ov3d-axis-overview p{font:11px/1.8 var(--sans,"Microsoft YaHei",sans-serif);color:#665b52}.ov3d-axis-overview svg{width:100%;height:100%;min-height:0}.ov3d-axis-overview .axis-node{cursor:pointer}.ov3d-axis-overview .close{position:absolute;right:12px;top:10px;z-index:2;width:34px;height:34px;border:0;background:#6b4e30;color:#fff;font-size:24px;cursor:pointer}
+@media(max-width:900px){.ov3d-coordinate-rail{display:none}.ov3d-axis-overview article{grid-template-columns:1fr;grid-template-rows:auto 1fr}.ov3d-axis-overview header{padding:18px;border-right:0;border-bottom:1px solid #cabda5}.ov3d-axis-overview h3{font-size:20px}.ov3d-axis-overview p{margin-bottom:0}}
+
+.ov3d-layer-pop i.palace{background:#7b302f;border:1px dashed #eee8dc}
+
+/* V12: 固定可见的折叠中轴线延展区。避免应天门靠近画布底部时节点被裁切。 */
+.ov3d-axis-extension{position:absolute;inset:0;z-index:20;pointer-events:none;overflow:visible}
+.ov3d-axis-extension[hidden]{display:none}
+.ov3d-extension-svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.ov3d-extension-svg path{fill:none;stroke:rgba(123,48,47,.88);stroke-width:2.5;stroke-dasharray:8 7;vector-effect:non-scaling-stroke;filter:drop-shadow(0 1px 0 rgba(255,255,255,.75))}
+.ov3d-extension-panel{position:absolute;width:174px;padding:38px 12px 14px;border:1px solid rgba(107,78,48,.25);border-left:4px solid #7b302f;background:rgba(238,232,209,.94);box-shadow:0 14px 34px rgba(42,38,35,.18);backdrop-filter:blur(12px);pointer-events:auto}
+.ov3d-extension-panel:before{content:"OBJ 范围外 · 轴线延展";position:absolute;left:10px;right:8px;top:10px;padding-bottom:8px;border-bottom:1px solid rgba(107,78,48,.18);color:#7b302f;font:700 9px/1.2 var(--sans,"Microsoft YaHei",sans-serif);letter-spacing:.06em}
+.ov3d-extension-panel:after{content:"";position:absolute;left:31px;top:47px;bottom:25px;border-left:3px dashed rgba(123,48,47,.78)}
+.ov3d-extension-break{position:absolute;left:17px;top:38px;width:28px;height:13px;z-index:2;background:rgba(238,232,209,.94)}
+.ov3d-extension-break i{position:absolute;top:5px;width:13px;border-top:3px solid #7b302f;transform:rotate(-28deg)}
+.ov3d-extension-break i:first-child{left:1px}.ov3d-extension-break i:last-child{right:1px}
+.ov3d-extension-list{position:relative;z-index:3;display:grid;gap:12px}
+.ov3d-extension-node{position:relative!important;left:auto!important;top:auto!important;z-index:2;transform:none!important;pointer-events:auto;display:grid!important;grid-template-columns:25px 1fr;grid-template-rows:auto auto;align-items:center;column-gap:8px;min-width:0;padding:7px 8px!important;border:1px solid rgba(107,78,48,.31)!important;border-radius:4px!important;background:rgba(255,255,255,.82)!important;box-shadow:0 5px 14px rgba(42,38,35,.11)!important;color:#2a2623!important;cursor:pointer;text-align:left;transition:transform .18s ease,border-color .18s ease,background .18s ease}
+.ov3d-extension-node .num{grid-row:1/3;display:grid;place-items:center;width:24px;height:24px;border-radius:3px;background:#6b4e30;color:#fff;font-size:10px}
+.ov3d-extension-node .node-name{font:700 12px/1.15 var(--sans,"Microsoft YaHei",sans-serif)}
+.ov3d-extension-node small{margin-top:3px;color:#8d7358;font:600 8px/1.15 var(--sans,"Microsoft YaHei",sans-serif)}
+.ov3d-extension-node:hover,.ov3d-extension-node.selected{transform:translateX(-5px)!important;border-color:#7b302f!important;background:#fff!important}
+.ov3d-extension-node.selected .num{background:#7b302f}
+.ov3d-extension-node:before{content:"";position:absolute;left:-18px;top:50%;width:17px;border-top:2px solid rgba(123,48,47,.72)}
+.ov3d-extension-note{margin:11px 2px 0;padding-top:9px;border-top:1px dashed rgba(107,78,48,.25);color:#796b5f;font:9px/1.55 var(--sans,"Microsoft YaHei",sans-serif)}
+@media(max-width:900px){.ov3d-extension-panel{width:140px;padding-left:9px;padding-right:9px}.ov3d-extension-panel:after{left:27px}.ov3d-extension-node{grid-template-columns:22px 1fr;column-gap:6px;padding:6px!important}.ov3d-extension-node .num{width:21px;height:21px}.ov3d-extension-node .node-name{font-size:10px}.ov3d-extension-node small{font-size:7px}}
+
+
+
+/* V13: 强制可见、可交互的四节点延展层。 */
+.ov3d-axis-extension{
+  position:absolute!important;inset:0!important;z-index:999!important;
+  display:block;pointer-events:none;overflow:visible!important;
+}
+.ov3d-axis-extension[hidden]{display:none!important}
+.ov3d-extension-panel{
+  position:absolute!important;right:18px!important;top:170px!important;left:auto!important;
+  width:188px!important;max-height:calc(100% - 195px);overflow:auto;
+  padding:42px 12px 14px!important;pointer-events:auto!important;
+  opacity:1!important;visibility:visible!important;
+}
+.ov3d-extension-node{pointer-events:auto!important;visibility:visible!important;opacity:1!important}
+@media(max-width:900px){
+ .ov3d-extension-panel{right:10px!important;top:128px!important;width:150px!important;max-height:calc(100% - 145px)}
+}
+
+/* V14: 4–7号节点直接嵌入3D画布中的连续中轴线，不再使用右侧面板 */
+.ov3d-axis-extension{position:absolute;inset:0;z-index:20;pointer-events:none;overflow:hidden!important}
+.ov3d-inline-axis{position:absolute;width:0;pointer-events:none;z-index:22}
+.ov3d-inline-axis:before{content:"";position:absolute;left:-1.5px;top:-17px;bottom:9px;border-left:3px dashed rgba(123,48,47,.88);filter:drop-shadow(0 1px 0 rgba(255,255,255,.8))}
+.ov3d-inline-axis-note{position:absolute;left:18px;top:-31px;white-space:nowrap;padding:3px 7px;border-radius:3px;background:rgba(246,243,237,.9);color:#8a4b42;font:700 8px/1.2 var(--sans,"Microsoft YaHei",sans-serif);letter-spacing:.03em;pointer-events:none}
+.ov3d-inline-node{position:absolute!important;left:0!important;transform:translate(-50%,-50%)!important;display:flex!important;align-items:center;gap:6px;min-width:82px;padding:6px 10px 6px 6px!important;border:1px solid rgba(107,78,48,.35)!important;border-radius:999px!important;background:rgba(246,243,237,.94)!important;color:#2a2623!important;box-shadow:0 6px 18px rgba(42,38,35,.17)!important;pointer-events:auto!important;cursor:pointer;white-space:nowrap;font:700 12px/1 var(--sans,"Microsoft YaHei",sans-serif);transition:transform .16s ease,background .16s ease,border-color .16s ease}
+.ov3d-inline-node .num{display:grid;place-items:center;flex:0 0 auto;width:23px;height:23px;border-radius:50%;background:#6b4e30;color:#fff;font-size:10px}
+.ov3d-inline-node .node-name{font-size:12px}
+.ov3d-inline-node:before{content:"";position:absolute;left:50%;top:-14px;height:14px;border-left:2px solid rgba(123,48,47,.76);transform:translateX(-50%);z-index:-1}
+.ov3d-inline-node:hover,.ov3d-inline-node.selected{transform:translate(-50%,-50%) scale(1.08)!important;background:#fff!important;border-color:#7b302f!important;z-index:5}
+.ov3d-inline-node.selected .num{background:#7b302f}
+.ov3d-extension-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:hidden}
+.ov3d-extension-svg path{fill:none;stroke:rgba(123,48,47,.88);stroke-width:2.5;stroke-dasharray:8 7;vector-effect:non-scaling-stroke}
+/* 覆盖旧面板规则 */
+.ov3d-extension-panel,.ov3d-extension-list,.ov3d-extension-note,.ov3d-extension-break{display:none!important}
+@media(max-width:900px){.ov3d-inline-node{min-width:68px;padding:5px 8px 5px 5px!important}.ov3d-inline-node .num{width:20px;height:20px}.ov3d-inline-node .node-name{font-size:10px}.ov3d-inline-axis-note{font-size:7px;left:13px}}
+
+
+/* V15: 真正向下扩展地图画布。应天门以南节点位于同一张可滚动地图中。 */
+#overviewMapViewer{
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+}
+.ov3d-map-scroll-spacer{
+  position:relative;
+  width:1px;
+  height:1900px;
+  pointer-events:none;
+  opacity:0;
+}
+.ov3d-axis-extension{
+  position:absolute!important;
+  left:0!important;right:0!important;top:0!important;
+  height:1900px!important;
+  overflow:visible!important;
+  pointer-events:none!important;
+  z-index:20!important;
+}
+.ov3d-inline-axis{
+  position:absolute!important;
+  width:0!important;
+  pointer-events:none!important;
+}
+.ov3d-inline-axis:before{
+  top:-24px!important;
+  bottom:-36px!important;
+}
+.ov3d-inline-node{
+  pointer-events:auto!important;
+}
+.ov3d-inline-axis-note{
+  top:-42px!important;
+  left:20px!important;
+  font-size:9px!important;
+}
+.ov3d-south-cue{
+  position:absolute;
+  left:50%;
+  z-index:24;
+  transform:translateX(-50%);
+  padding:7px 12px;
+  border:1px solid rgba(123,48,47,.35);
+  background:rgba(246,243,237,.95);
+  color:#7b302f;
+  font:700 10px/1.2 var(--sans,"Microsoft YaHei",sans-serif);
+  letter-spacing:.04em;
+  pointer-events:auto;
+  cursor:pointer;
+  box-shadow:0 7px 18px rgba(42,38,35,.14);
+}
+.ov3d-extension-distance{
+  position:absolute;
+  left:18px;
+  white-space:nowrap;
+  padding:3px 6px;
+  background:rgba(246,243,237,.9);
+  color:#8a6b55;
+  font:600 8px/1.2 var(--sans,"Microsoft YaHei",sans-serif);
+  pointer-events:none;
+}
+
+
+/* V16：将 OBJ 场景与南向轴线延伸区彻底分层，避免节点被地面/绿地遮挡。 */
+#overviewMapViewer{
+  --ov3d-scene-height:760px;
+  scroll-behavior:smooth;
+  background:#e8e4da!important;
+}
+#overviewMapViewer > .ov3d-offline-canvas,
+#overviewMapViewer > canvas:not(.ov3d-extension-svg),
+#overviewMapViewer > div[style*="z-index:3"]{
+  max-height:var(--ov3d-scene-height);
+}
+.ov3d-axis-extension{
+  background:
+    linear-gradient(to bottom,
+      transparent 0,
+      transparent var(--ov3d-scene-height),
+      rgba(246,243,237,.98) var(--ov3d-scene-height),
+      rgba(239,232,220,.98) 100%)!important;
+}
+.ov3d-axis-extension:before{
+  content:"当前 OBJ / 现代三维地图范围结束";
+  position:absolute;
+  left:50%;
+  top:calc(var(--ov3d-scene-height) + 16px);
+  transform:translateX(-50%);
+  z-index:23;
+  padding:5px 10px;
+  border:1px solid rgba(123,48,47,.28);
+  background:#f6f3ed;
+  color:#7b302f;
+  font:700 9px/1.2 var(--sans,"Microsoft YaHei",sans-serif);
+  letter-spacing:.04em;
+  white-space:nowrap;
+}
+.ov3d-axis-extension:after{
+  content:"";
+  position:absolute;
+  left:0;right:0;
+  top:var(--ov3d-scene-height);
+  border-top:2px solid rgba(123,48,47,.62);
+  box-shadow:0 12px 30px rgba(42,38,35,.08);
+}
+.ov3d-inline-axis-note{
+  background:#f6f3ed!important;
+  border:1px solid rgba(107,78,48,.22)!important;
+  color:#6b4e30!important;
+}
+.ov3d-inline-node{
+  opacity:1!important;
+  filter:none!important;
+  background:#fffdf8!important;
+  border:1px solid rgba(107,78,48,.42)!important;
+  box-shadow:0 8px 22px rgba(42,38,35,.18)!important;
+}
+.ov3d-extension-distance{background:#f6f3ed!important;color:#6b4e30!important;opacity:1!important}

@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>隋唐洛阳城遗址对象图谱</title>
+<style>
+:root{
+  --paper:#eee9d5;
+  --paper-2:#e6e0c9;
+  --ink:#453b35;
+  --muted:#877d70;
+  --wine:#7f2f34;
+  --grid:rgba(83,73,64,.18);
+  --grid-soft:rgba(83,73,64,.10);
+  --point:#5f9f55;
+  --line:#e4a04c;
+  --area:#728fa8;
+  --compound:#a97999;
+  --shadow:rgba(40,35,30,.18);
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:#d8d2bd;color:var(--ink)}
+body{
+  font-family:"Noto Serif SC","Songti SC","STSong","SimSun",serif;
+  overflow:auto;
+}
+button,input{font:inherit}
+.page{
+  min-width:1380px;
+  min-height:860px;
+  padding:18px;
+}
+.poster{
+  position:relative;
+  width:calc(100vw - 36px);
+  min-width:1344px;
+  aspect-ratio:16/9;
+  min-height:756px;
+  margin:0 auto;
+  background:
+    radial-gradient(circle at 80% 18%,rgba(255,255,255,.24),transparent 34%),
+    linear-gradient(90deg,rgba(255,255,255,.15),transparent 25%),
+    var(--paper);
+  box-shadow:0 18px 55px rgba(44,38,31,.18);
+  overflow:hidden;
+}
+.paper-noise{
+  position:absolute;inset:0;pointer-events:none;opacity:.10;
+  background-image:
+    repeating-linear-gradient(0deg,rgba(48,42,35,.06) 0,rgba(48,42,35,.06) 1px,transparent 1px,transparent 4px);
+  mix-blend-mode:multiply;
+}
+.layout{
+  position:absolute;inset:0;
+  display:grid;
+  grid-template-columns:21.4% 78.6%;
+}
+.sidebar{
+  padding:3.7% 2.3% 2.6% 3%;
+  border-right:1px solid rgba(70,60,50,.18);
+  display:flex;
+  flex-direction:column;
+  gap:1.05vw;
+  overflow:hidden;
+}
+.kicker{
+  font-size:.66vw;
+  letter-spacing:.18em;
+  text-transform:uppercase;
+  color:var(--muted);
+}
+h1{
+  margin:.25vw 0 .45vw;
+  color:var(--wine);
+  font-family:Georgia,"Times New Roman","Noto Serif SC","Songti SC",serif;
+  font-size:2.18vw;
+  line-height:.98;
+  font-weight:700;
+  letter-spacing:-.025em;
+}
+.zh-title{
+  display:block;
+  margin-top:.55vw;
+  font-size:1.42vw;
+  line-height:1.12;
+  letter-spacing:.03em;
+}
+.lead{
+  max-width:15.5vw;
+  margin:0;
+  font-size:.68vw;
+  line-height:1.65;
+  color:#655b52;
+  text-align:justify;
+}
+.rule{
+  height:1px;background:rgba(69,59,53,.25);margin:.15vw 0;
+}
+.section-title{
+  margin:0 0 .38vw;
+  font-size:.82vw;
+  color:var(--wine);
+  font-weight:700;
+}
+.reading{
+  display:grid;
+  grid-template-columns:1fr;
+  gap:.42vw;
+  font-size:.62vw;
+  line-height:1.45;
+  color:#665c52;
+}
+.reading b{color:#423a34}
+.legend{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.36vw .55vw;
+  font-size:.62vw;color:#62584e;
+}
+.legend-item{display:flex;align-items:center;gap:.42vw;white-space:nowrap}
+.swatch{width:.68vw;height:.68vw;border-radius:50%;box-shadow:0 0 0 .32vw currentColor;opacity:.75}
+.summary-grid{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:.55vw .6vw;
+  margin-top:.1vw;
+}
+.metric{
+  border-top:1px solid rgba(69,59,53,.22);
+  padding-top:.25vw;
+}
+.metric strong{
+  display:block;
+  font-family:Georgia,"Times New Roman",serif;
+  font-size:1.12vw;
+  color:var(--wine);
+}
+.metric span{font-size:.55vw;color:#776d62}
+.mini-grid{
+  display:grid;
+  grid-template-columns:1.18fr .82fr;
+  gap:.65vw;
+  min-height:0;
+}
+.mini-panel{
+  border-top:1px solid rgba(69,59,53,.23);
+  padding-top:.35vw;
+  min-width:0;
+}
+.mini-panel h3{
+  margin:0 0 .25vw;
+  font-size:.6vw;
+  font-weight:600;
+  color:#514840;
+}
+#sizeMini{height:6.2vw;display:flex;align-items:flex-end;gap:.19vw;border-bottom:1px solid rgba(69,59,53,.28)}
+.size-bar{flex:1;position:relative;background:rgba(127,47,52,.52);min-width:2px}
+.size-bar:hover{background:var(--wine)}
+.size-bar::after{
+  content:attr(data-label);position:absolute;left:50%;bottom:-1.02vw;transform:translateX(-50%) rotate(-48deg);
+  transform-origin:center;font-size:.42vw;color:#756b61;white-space:nowrap;
+}
+#roseMini{width:100%;height:7.2vw;display:block}
+.source-note{
+  margin-top:auto;
+  font-size:.49vw;
+  line-height:1.48;
+  color:#887d71;
+}
+.main{
+  position:relative;
+  padding:1.55% 1.2% 1.1% 1.3%;
+}
+.toolbar{
+  height:4.3%;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:0 .6%;
+  border-bottom:1px solid rgba(69,59,53,.22);
+}
+.toolbar-left{
+  display:flex;align-items:baseline;gap:.75vw;
+}
+.toolbar-title{
+  font-size:.85vw;font-weight:700;letter-spacing:.03em;color:#493f37;
+}
+.toolbar-sub{font-size:.52vw;color:#867b6e}
+.mode-group{display:flex;align-items:center;gap:.2vw}
+.mode-label{font-size:.5vw;color:#7a7065;margin-right:.25vw}
+.mode-btn{
+  appearance:none;border:0;background:transparent;color:#786e64;
+  font-size:.53vw;padding:.2vw .36vw;cursor:pointer;border-bottom:1px solid transparent;
+}
+.mode-btn:hover{color:var(--wine)}
+.mode-btn.active{color:var(--wine);border-bottom-color:var(--wine)}
+svg#chart{display:block;width:100%;height:95.7%;overflow:hidden}
+.grid-line{stroke:var(--grid);stroke-width:1}
+.grid-soft{stroke:var(--grid-soft);stroke-width:1}
+.dotted{stroke:rgba(78,67,58,.28);stroke-dasharray:2 4}
+.axis-label{font-size:10px;fill:#786e63}
+.tiny{font-size:8px;fill:#8b8074}
+.group-label{font-size:11px;font-weight:700;fill:#4a4038}
+.group-count{font-size:8px;fill:#8a7f73}
+.type-label{font-size:8px;font-weight:600;fill:#4f463f;pointer-events:none}
+.type-count{font-size:7px;fill:#74695f;pointer-events:none}
+.keyword-label{font-size:8px;fill:#71675d}
+.keyword-count{font-size:7px;fill:#9a8f83}
+.object-dot{cursor:crosshair;transition:opacity .18s ease,filter .18s ease}
+.object-dot:hover{filter:brightness(.82);stroke:#4b4037;stroke-width:1.2}
+.type-bubble{cursor:pointer;transition:opacity .2s ease,transform .2s ease}
+.type-bubble:hover{filter:brightness(.94)}
+
+.type-cluster{transform-box:fill-box;transform-origin:center;transition:opacity .28s ease,filter .28s ease,transform .46s cubic-bezier(.18,.82,.22,1)}
+.type-cluster.type-active{filter:drop-shadow(0 10px 12px rgba(74,55,42,.20));}
+.type-cluster.type-active .type-bubble{stroke:#fff8e8;stroke-width:2.3;}
+.satellite{transition:transform .58s cubic-bezier(.16,.84,.23,1),opacity .28s ease;transform-box:view-box;}
+.satellite-line{pointer-events:none;opacity:0;transition:opacity .28s ease;stroke:rgba(84,70,56,.34);stroke-dasharray:2 3;}
+.satellite-label{opacity:0;pointer-events:none;font-size:9.6px;font-weight:600;fill:#4a4038;paint-order:stroke;stroke:#eee9d5;stroke-width:3px;stroke-linejoin:round;transition:opacity .28s ease;}
+.type-cluster.type-active .satellite-line,.type-cluster.type-active .satellite-label{opacity:1;}
+.type-cluster.type-active .object-dot{stroke:#fff7e8;stroke-width:1.1;}
+.type-dim{opacity:.08!important;}
+.type-focus-note{font-size:9px;fill:#7f2f34;letter-spacing:.04em;opacity:0;transition:opacity .25s ease}.type-focus-note.visible{opacity:1}
+
+.group-column{cursor:pointer}
+.raster-cell{shape-rendering:crispEdges;cursor:crosshair}
+.focused-out{opacity:.09!important}
+.tooltip{
+  position:fixed;z-index:20;pointer-events:none;display:none;
+  width:286px;padding:13px 14px 12px;
+  background:rgba(48,42,36,.94);color:#eee8d8;
+  box-shadow:0 12px 28px rgba(32,27,22,.28);
+  border:1px solid rgba(255,255,255,.12);
+  font-family:"Noto Sans SC","Microsoft YaHei",sans-serif;
+}
+.tooltip h4{margin:0 0 6px;font-size:14px;font-weight:600}
+.tooltip .id{font-size:10px;color:#c9bfae;letter-spacing:.1em}
+.tooltip dl{display:grid;grid-template-columns:62px 1fr;gap:4px 8px;margin:9px 0 0;font-size:11px;line-height:1.45}
+.tooltip dt{color:#bfb4a2}
+.tooltip dd{margin:0;color:#f1ebdf}
+.bottom-caption{
+  position:absolute;right:1.6%;bottom:.7%;
+  font-size:.46vw;color:#93887b;letter-spacing:.03em;
+}
+@media (max-width:1500px){
+  .page{min-width:1180px}
+  .poster{min-width:1144px}
+}
+</style>
+
+<style id="archive-module-responsive">
+html,body{width:100%;min-width:0!important;min-height:100%;overflow:auto!important}
+.page{width:100%!important;min-width:0!important;min-height:100%!important;padding:10px!important}
+.poster{width:100%!important;min-width:0!important;min-height:calc(100vh - 20px)!important;margin:0!important}
+@media(max-width:1500px){.page,.poster{min-width:0!important}}
+</style>
+
+</head>
+<body>
+<div class="page">
+  <article class="poster">
+    <div class="paper-noise"></div>
+    <div class="layout">
+      <aside class="sidebar">
+        <div>
+          <div class="kicker">Archaeological GIS · Integrated Statistical Atlas</div>
+          <h1>
+            LUOYANG<br>REMAINS ATLAS
+            <span class="zh-title">隋唐洛阳城遗址对象图谱</span>
+          </h1>
+          <p class="lead">
+            将遗址对象类型、几何结构、年代、尺度、证据等级与入库状态合并到同一张可交互图谱中。
+            主图按大类组织对象，纵向位置对应米制尺度，气泡面积对应记录数量，底部数据栅格保留每一条原始记录。
+          </p>
+        </div>
+
+        <div class="rule"></div>
+
+        <section>
+          <h2 class="section-title">How to read it? / 阅读方式</h2>
+          <div class="reading">
+            <div><b>横向分组：</b>7 个遗址对象大类，按记录数从高到低排列。</div>
+            <div><b>纵向尺度：</b>从 1 米至 2500 米采用对数坐标；无尺寸记录进入底部“未量化”带。</div>
+            <div><b>气泡系统：</b>中心气泡代表对象类型，面积对应数量；周围小点代表单条 GIS 记录。</div>
+            <div><b>底部栅格：</b>依次编码年代、几何族、状态与证据等级，可悬停查看对象详情。</div>
+          </div>
+        </section>
+
+        <section>
+          <h2 class="section-title">Geometry families / 几何族</h2>
+          <div class="legend" id="baseLegend">
+            <div class="legend-item"><span class="swatch" style="color:var(--point);background:var(--point)"></span>点</div>
+            <div class="legend-item"><span class="swatch" style="color:var(--line);background:var(--line)"></span>线</div>
+            <div class="legend-item"><span class="swatch" style="color:var(--area);background:var(--area)"></span>面</div>
+            <div class="legend-item"><span class="swatch" style="color:var(--compound);background:var(--compound)"></span>复合 / 点组</div>
+          </div>
+        </section>
+
+        <section>
+          <h2 class="section-title">Dataset summary / 数据摘要</h2>
+          <div class="summary-grid" id="summaryGrid"></div>
+        </section>
+
+        <div class="mini-grid">
+          <section class="mini-panel">
+            <h3>米制数值分段 · 138 项</h3>
+            <div id="sizeMini"></div>
+          </section>
+          <section class="mini-panel">
+            <h3>线性遗迹方向 · 双向镜像</h3>
+            <svg id="roseMini" viewBox="0 0 160 160" aria-label="方向玫瑰图"></svg>
+          </section>
+        </div>
+
+        <p class="source-note">
+          数据来源：用户上传的 <b>extracted_objects(1).csv</b>。页面为单文件离线 HTML，不依赖外部字体、图库或网络脚本。
+          尺度统计按文本中每个“米”制表达式计数；区间取中值。方向角按线性遗迹的轴向特征镜像至相反方向。
+        </p>
+      </aside>
+
+      <main class="main">
+        <div class="toolbar">
+          <div class="toolbar-left">
+            <div class="toolbar-title">对象大类 × 类型 × 尺度分布</div>
+            <div class="toolbar-sub">悬停查看记录；单击大类名称可聚焦，再次单击恢复。</div>
+          </div>
+          <div class="mode-group" aria-label="颜色编码">
+            <span class="mode-label">颜色编码</span>
+            <button class="mode-btn active" data-mode="geometry">几何</button>
+            <button class="mode-btn" data-mode="period">时段</button>
+            <button class="mode-btn" data-mode="status">状态</button>
+            <button class="mode-btn" data-mode="grade">证据</button>
+          </div>
+        </div>
+        <svg id="chart" viewBox="0 0 1420 900" preserveAspectRatio="xMidYMid meet" aria-label="隋唐洛阳城遗址对象综合图谱"></svg>
+        <div class="bottom-caption">n = 128 objects · 15 object types · 7 type groups · 4 geometry families</div>
+      </main>
+    </div>
+  </article>
+</div>
+
+<div class="tooltip" id="tooltip"></div>
+
+<script>
+const DATA = {"records":[{"id":"GIS-A001","name":"宫城/紫微城范围","geometryType":"面","geometryFamily":"面","period":"隋唐","periodGroup":"隋唐","evidenceType":"图件+文字","evidenceGrade":"A/B","modernAnchor":"今洛阳市西工区、老城区范围","ancientPosition":"郭城西北部；南接皇城；东邻东城和含嘉仓城；北接郭城北墙西部；西接郭城西墙北部","metricInfo":"东西约2100米；南北约1840-2160米","source":"第341页；图5-1","gisMethod":"先画范围框；再用图5-1配准修正","status":"待配准","primaryType":"城址/范围","typeGroup":"城防与城址","keywords":"范围、城","metricValues":[2100.0,2000.0],"metricMedian":2050.0,"metricMax":2100.0,"angleValues":[]},{"id":"GIS-A002","name":"大内范围","geometryType":"面","geometryFamily":"面","period":"隋唐","periodGroup":"隋唐","evidenceType":"图件+文字","evidenceGrade":"B","modernAnchor":"图5-1及大内分区图","ancientPosition":"宫城中部；东接东隔城；西接西隔城；北接玄武城；南接皇城","metricInfo":"边长约1040米","source":"第417-418页；图5-64","gisMethod":"从图5-64数字化","status":"待配准","primaryType":"城址/范围","typeGroup":"城防与城址","keywords":"范围","metricValues":[1040.0],"metricMedian":1040.0,"metricMax":1040.0,"angleValues":[]},{"id":"GIS-A003","name":"东隔城","geometryType":"面","geometryFamily":"面","period":"隋唐","periodGroup":"隋唐","evidenceType":"图件复原","evidenceGrade":"B/C","modernAnchor":"图5-1；图5-64","ancientPosition":"大内东侧","metricInfo":"与宫城东墙、大内东墙之间","source":"第341页；图5-1；图5-64","gisMethod":"从复原/分区图数字化","status":"待配准","primaryType":"城址/范围","typeGroup":"城防与城址","keywords":"城","metricValues":[],"metricMedian":null,"metricMax":null,"angleValues":[]},{"id":"GIS-A004","name":"西隔城","geometryType":"面","geometryFamily":"面","period":"隋唐","periodGroup":"隋唐","evidenceType":"图件复原","evidenceGrade":"B/C","modernAnchor":"图5-1；图5-64","ancientPosition":"大内西侧","metricInfo":"与宫城西墙、大内西墙之间","source":"第341页；图5-1；图5-64","gisMethod":"从复原/分区图数字化","status":"待配准","primaryType":"城址/范围","typeGroup":"城防与城址","keywords":"城","metricValues":[],"metricMedian":null,"metricMax":null,"angleValues":[]},{"id":"GIS-A005","name":"玄武城","geometryType":"面","geometryFamily":"面","period":"隋唐","periodGroup":"隋唐","evidenceType":"图件复原","evidenceGrade":"C","modernAnchor":"图5-28；图5-29","ancientPosition":"大内北侧、曜仪城南侧","metricInfo":"需后续核第三节/北部隔城章节","source":"图5-28；图5-29","gisMethod":"暂作复原范围","status":"待核","primaryType":"城址/范围","typeGroup":"城防与城址","keywords":"城","metricValues":[],"metricMedian":null,"metricMax":null,"angleValues":[]},{"id":"GIS-A006","name":"圆璧城","geometryType":"面","geometryFamily":"面","period":"隋唐","periodGroup":"隋唐","evidenceType":"图件复原+钻探点","evidenceGrade":"B/C","modernAnchor":"图5-29；图5-61；图5-63","ancientPosition":"宫城北部；曜仪城北侧","metricInfo":"以圆璧南门、圆璧门辅助定位","source":"第414-416页；图5-61；图5-63","gisMethod":"用门址点约束范围","status":"待配准","primaryType":"城址/范围","typeGroup":"城防与城址","keywords":"城","metricValues":[],"metricMedian":null,"metricMax":null,"angleValues":[]},{"id":"GIS-A007","name":"大内四区分区","geometryType":"面组","geometryFamily":"复合/点组","period":"隋唐","periodGroup":"隋唐","evidenceType":"图件+文字","evidenceGrade":"B/C","modernAnchor":"图5-64","ancientPosition":"大内被东廊、西廊、陶光园南廊分为中区、东区、西区、北区","metricInfo":"中区为轴线宫殿区；东区/西区为宫殿区；北区为陶光园","source":"第417页；图5-64","gisMethod":"作为叙事分区底图；不作为发掘边界","status":"待配准","primaryType":"空间分区","typeGroup":"空间分区","keywords":"分区、区","metricValues":[],"metricMedian":null,"metricMax":null,"angleValues":[]},{"id":"GIS-L001","name":"宫城南墙","geometryType":"线","geometryFamily":"线","period":"隋唐","periodGroup":"隋唐","evidenceType":"发掘+图件","evidenceGrade":"A","modernAnchor":"东起金业路东侧；西至洛阳第二实验中学操场东南部","ancientPosition":"宫城南界；与皇城相隔","metricInfo":"方向约92度；全长约2100米","source":"第342页；图5-1","gisMethod":"用起止参照和图5-1配准","status":"待配准","primaryType":"城墙","typeGroup":"城防与城址","keywords":"墙、城","metricValues":[2100.0],"metricMedian":2100.0,"metricMax":2100.0,"angleValues":[92.0]},{"id":"GIS-L002","name":"宫城北墙","geometryType":"线","geometryFamily":"线","period":"隋唐","periodGroup":"隋唐","evidenceType":"钻探+文字","evidenceGrade":"B","modernAnchor":"东起岳村东北隅；西抵洛阳春都集团厂区东侧","ancientPosition":"宫城北界；与郭城北墙西部相关","metricInfo":"方向约96度；东西长约2130米","source":"第342页；图5-1","gisMethod":"先画粗线；后续用北墙门址修正","status":"待配准","primaryType":"城墙","typeGroup":"城防与城址","keywords":"墙、城","metricValues":[2130.0],"metricMedian":2130.0,"metricMax":2130.0,"angleValues":[96.0]},{"id":"GIS-L003","name":"宫城东墙","geometryType":"线/点组","geometryFamily":"复合/点组","period":"隋唐","periodGroup":"隋唐","evidenceType":"发掘点组","evidenceGrade":"A","modernAnchor":"南起马市街西口；北抵驾鸡沟村西南","ancientPosition":"宫城东界","metricInfo":"方向约2度；南北长约2160米；图5-1编号6-12","source":"第360-361页；图5-1；图5-17；DT1、GT847、DT50-17、DT108、DT109、DT26、DT165、DT89-DT91","gisMethod":"用7个发掘点约束墙线","status":"可入库","primaryType":"城墙","typeGroup":"城防与城址","keywords":"墙、城","metricValues":[2160.0],"metricMedian":2160.0,"metricMax":2160.0,"angleValues":[2.0]},{"id":"GIS-L004","name":"宫城西墙","geometryType":"线/点组","geometryFamily":"复合/点组","period":"隋唐","periodGroup":"隋唐","evidenceType":"发掘点组","evidenceGrade":"A","modernAnchor":"南起洛阳市第二实验中学操场东南部；北抵苗南村南","ancientPosition":"宫城西界","metricInfo":"方向约2度；南北长约1840米；图5-1编号13-16；墙宽多为9-11米","source":"第364-366页；图5-1；图5-21；图5-22；GT442、GT450、GT795、QT3","gisMethod":"用4个发掘点约束墙线","status":"可入库","primaryType":"城墙","typeGroup":"城防与城址","keywords":"墙、城","metricValues":[1840.0,10.0],"metricMedian":925.0,"metricMax":1840.0,"angleValues":[2.0]},{"id":"GIS-L005","name":"大内东墙","geometryType":"线/点组","geometryFamily":"复合/点组","period":"隋唐","periodGroup":"隋唐","evidenceType":"发掘点组+图件","evidenceGrade":"A","modernAnchor":"豫通街小学；桑塔纳汽车维修中心；洛阳市起重机厂","ancientPosition":"大内东界；南起宫城南墙；北至玄武城南墙","metricInfo":"南北长约1040米；3个发掘点；墙基残宽约2.1-3.8米","source":"第418-421页；图5-64至图5-68；GT518、GT412、GT357","gisMethod":"用3个发掘点和图5-64约束墙线","status":"可入库","primaryType":"城墙","typeGroup":"城防与城址","keywords":"墙","metricValues":[1040.0,2.95],"metricMedian":521.475,"metricMax":1040.0,"angleValues":[]},{"id":"GIS-L006","name":"大内西墙","geometryType":"线/点组","geometryFamily":"复合/点组","period":"隋唐","periodGroup":"隋唐","evidenceType":"发掘点组+图件","evidenceGrade":"A","modernAnchor":"洛阳市第三中学；洛玻集团家属区；洛玻集团商务大楼；洛玻集团浮法一线；洛玻集团仓储区","ancientPosition":"大内西界；南起宫城南墙；北至玄武城南墙","metricInfo":"南北长约1040米；5个发掘点；早期墙宽约3.7-5米；晚期墙宽约2.6米","source":"第422-424页；图5-64、图5-69、图5-70；GT245、GT828、GT815、GT673、GT675、BT205","gisMethod":"用5个发掘点和图5-64约束墙线","status":"可入库","primaryType":"城墙","typeGroup":"城防与城址","keywords":"墙","metricValues":[1040.0,4.35,2.6],"metricMedian":4.35,"metricMax":1040.0,"angleValues":[]},{"id":"GIS-P001","name":"宫城南墙1号发掘点","geometryType":"点","geometryFamily":"点","period":"隋唐","periodGroup":"隋唐","evidenceType":"发掘","evidenceGrade":"A","modernAnchor":"洛阳日报社院内","ancientPosition":"大内南墙段","metricInfo":"东距应天门约140米","source":"第342、344页；图5-1；图5-2；GT453","gisMethod":"现代地点+相对距离定位","status":"可入库","primaryType":"发掘点","typeGroup":"考古工作点","keywords":"发掘点、墙、城","metricValues":[140.0],"metricMedian":140.0,"metricMax":140.0,"angleValues":[]},{"id":"GIS-P002","name":"宫城南墙2号发掘点","geometryType":"点","geometryFamily":"点","period":"隋唐","periodGroup":"隋唐","evidenceType":"发掘","evidenceGrade":"A","modernAnchor":"洛阳日报社院内","ancientPosition":"大内南墙段","metricInfo":"与1号同处洛阳日报社院内；图5-1中位于1号以西","source":"第342页；图5-1；GT509","gisMethod":"图5-1配准","status":"可入库","primaryType":"发掘点","typeGroup":"考古工作点","keywords":"发掘点、墙、城","metricValues":[],"metricMedian":null,"metricMax":null,"angleValues":[]},{"id":"GIS-P003","name":"宫城南墙3号发掘点","geometryType":"点","geometryFamily":"点","period":"隋唐","periodGroup":"隋唐","evidenceType":"发掘","evidenceGrade":"A","modernAnchor":"长乐街小学","ancientPosition":"大内南墙段西部","metricInfo":"图5-1中位于应天门西侧","source":"第342页；图5-1；GT706","gisMethod":"现代地点+图5-1配准","status":"可入库","primaryType":"发掘点","typeGroup":"考古工作点","keywords":"发掘点、墙、城","metricValues":[],"metricMedian":null,"metricMax":null,"angleValues":[]},{"id":"GIS-P004","name":"宫城南墙4号发掘点","geometryType":"点","geometryFamily":"点","period":"隋唐","periodGroup":"隋唐","evidenceType":"发掘","evidenceGrade":"A","modernAnchor":"洛阳市第三中学","ancientPosition":"西隔城南墙段","metricInfo":"东距大内西墙约76米","source":"第344-345页；图5-1；图5-3；GT812","gisMethod":"现代地点+相对距离定位","status":"可入库","primaryType":"发掘点","typeGroup":"考古工作点","keywords":"发掘点、墙、城","metricValues":[76.0],"metricMedian":76.0,"metricMax":76.0,"angleValues":[]},{"id":"GIS-P005","name":"宫城南墙5号发掘点","geometryType":"点","geometryFamily":"点","period":"隋唐","periodGroup":"隋唐","evidenceType":"发掘","evidenceGrade":"A","modernAnchor":"洛玻集团唐三街坊小区","ancientPosition":"西夹城南墙段","metricInfo":"西距宫城西墙约98米","source":"第345页；图5-1；图5-4；GT108-GT110","gisMethod":"现代地点+相对距离定位","status":"可入库","primaryType":"发掘点","typeGroup":"考古工作点","keywords":"发掘点、墙、城","metricValues":[98.0],"metricMedian":98.0,"metricMax":98.0,"angleValues":[]},{"id":"GIS-P006","name":"宫城东墙6号发掘点","geometryType":"点","geometryFamily":"点","period":"隋唐","periodGroup":"隋唐","evidenceType":"发掘","evidenceGrade":"A/B","modernAnchor":"东风毛毯厂内","ancientPosition":"宫城东墙南北线南段","metricInfo":"图5-1编号6","source":"第360页；图5-1；DT1","gisMethod":"现代地点+图5-1配准","status":"可入库","primaryType":"发掘点","typeGroup":"考古工作点","keywords":"发掘点、墙、城","metricValues":[],"metricMedian":null,"metricMax":null,"angleValues":[]},{"id":"GIS-P007","name":"宫城东墙7号发掘点","geometryType":"点","geometryFamily":"点","period":"隋唐","periodGroup":"隋唐","evidenceType":"发掘","evidenceGrade":"A/B","modernAnchor":"中州路南侧电缆沟","ancientPosition":"宫城东墙南北线","metricInfo":"图5-1编号7","source":"第360页；图5-1；GT847","gisMethod":"现代道路+图5-1配准","status":"可入库","primaryType":"发掘点","typeGroup":"考古工作点","keywords":"发掘点、墙、城","metricValues":[],"metricMedian":null,"metricMax":null,"angleValues":[]},{"id":"GIS-P008","name":"宫城东墙8号发掘点","geometryType":"点","geometryFamily":"点","period":"隋唐","periodGroup":"隋唐","evidenceType":"发掘","evidenceGrade":"A","modernAnchor":"中州路西关桥东端","ancientPosition":"宫城东墙；距宫城东南角约500米","metricInfo":"唐代宫城东墙发掘部分南北长约8米；墙体底宽约9米","source":"第360-361页；图5-17；DT50-17","gisMethod":"关键控制点；可优先配准","status":"可入库","primaryType":"发掘点","typeGroup":"考古工作点","keywords":"发掘点、墙、城","metricValues":[8.0,9.0],"metricMedian":8.5,"metricMax":9.0,"angleValues":[]},{"id":"GIS-P009","name":"宫城东墙9号发掘点","geometryType":"点","geometryFamily":"点","period":"隋唐","periodGroup":"隋唐","evidenceType":"发掘","evidenceGrade":"A/B","modernAnchor":"老城区招待所","ancientPosition":"宫城东墙线","metricInfo":"图5-1编号9","source":"第360页；图5-1；DT108、DT109","gisMethod":"现代地点+图5-1配准","status":"可入库","primaryType":"发掘点","typeGroup":"考古工作点","keywords":"发掘点、墙、城","metricValues":[],"metricMedian":null,"metricMax":null,"angleValues":[]},{"id":"GIS-P010","name":"宫城东墙10号发掘点","geometryType":"点","geometryFamily":"点","period":"隋唐","periodGroup":"隋唐","evidenceType":"发掘","evidenceGrade":"A/B","modernAnchor":"洛阳市一商局家属院","ancientPosition":"宫城东墙线","metricInfo":"图5-1编号10","source":"第360页；图5-1；DT26","gisMethod":"现代地点+图5-1配准","status":"可入库","primaryType":"发掘点","typeGroup":"考古工作点","keywords":"发掘点、墙、城","metricValues":[],"metricMedian":null,"metricMax":null,"angleValues":[]},{"id":"GIS-P011","name":"宫城东墙11号发掘点","geometryType":"点","geometryFamily":"点","period":"隋唐","periodGroup":"隋唐","evidenceType":"发掘","evidenceGrade":"A/B","modernAnchor":"市五金公司","ancientPosition":"宫城东墙线","metricInfo":"图5-1编号11","source":"第360页；图5-1；DT165","gisMethod":"现代地点+图5-1配准","status":"可入库","primaryType":"发掘点","typeGroup":"考古工作点","keywords":"发掘点、墙、城","metricValues":[],"metricMedian":null,"metricMax":null,"angleValues":[]},{"id":"GIS-P012","name":"宫城东墙12号发掘点","geometryType":"点","geometryFamily":"点","period":"隋唐","periodGroup":"隋唐","evidenceType":"发掘","evidenceGrade":"A/B","modernAnchor":"市色织一厂","ancientPosition":"宫城东墙线","metricInfo":"图5-1编号12","source":"第360页；图5-1；DT89-DT91","gisMethod":"现代地点+图5-1配准","status":"可入库","primaryType":"发掘点","typeGroup":"考古工作点","keywords":"发掘点、墙、城","metricValues":[],"metricMedian":null,"metricMax":null,"angleValues":[]},{"id":"GIS-P013","name":"宫城西墙13号发掘点","geometryType":"点","geometryFamily":"点","period":"隋唐","periodGroup":"隋唐","evidenceType":"发掘","evidenceGrade":"A","modernAnchor":"洛阳市第二实验中学","ancientPosition":"宫城西墙南段","metricInfo":"南距宫城西南角约28米；墙体发掘部分南北长约5米","source":"第364-365页；图5-21；GT442","gisMethod":"南墙西端/西墙南端关键控制点","status":"可入库","primaryType":"发掘点","typeGroup":"考古工作点","keywords":"发掘点、墙、城","metricValues":[28.0,5.0],"metricMedian":16.5,"metricMax":28.0,"angleValues":[]},{"id":"GIS-P014","name":"宫城西墙14号发掘点","geometryType":"点","geometryFamily":"点","period":"隋唐","periodGroup":"隋唐","evidenceType":"发掘","evidenceGrade":"A/B","modernAnchor":"洛阳玻璃集团唐四住宅小区","ancientPosition":"宫城西墙线","metricInfo":"图5-1编号14","source":"第364页；图5-1；GT450","gisMethod":"现代小区+图5-1配准","status":"可入库","primaryType":"发掘点","typeGroup":"考古工作点","keywords":"发掘点、墙、城","metricValues":[],"metricMedian":null,"metricMax":null,"angleValues":[]},{"id":"GIS-P015","name":"宫城西墙15号发掘点","geometryType":"点","geometryFamily":"点","period":"隋唐","periodGroup":"隋唐","evidenceType":"发掘","evidenceGrade":"A","modernAnchor":"洛阳玻璃集团厂区西南隅","ancientPosition":"宫城西墙中南段","metricInfo":"南距宫城南墙约238米；墙基宽约10米；发掘部分南北长约6米","source":"第365-366页；图5-22；GT795","gisMethod":"西墙关键控制点","status":"可入库","primaryType":"发掘点","typeGroup":"考古工作点","keywords":"发掘点、墙、城","metricValues":[238.0,10.0,6.0],"metricMedian":10.0,"metricMax":238.0,"angleValues":[]},{"id":"GIS-P016","name":"宫城西墙16号发掘点","geometryType":"点","geometryFamily":"点","period":"隋唐","periodGroup":"隋唐","evidenceType":"发掘","evidenceGrade":"A/B","modernAnchor":"洛阳玻璃集团铁路线","ancientPosition":"宫城西墙线","metricInfo":"图5-1编号16","source":"第364页；图5-1；QT3","gisMethod":"现代线性参照+图5-1配准","status":"可入库","primaryType":"发掘点","typeGroup":"考古工作点","keywords":"发掘点、墙、城","metricValues":[],"metricMedian":null,"metricMax":null,"angleValues":[]},{"id":"GIS-P017","name":"大内东墙1号发掘点","geometryType":"点","geometryFamily":"点","period":"隋唐","periodGroup":"隋唐","evidenceType":"发掘","evidenceGrade":"A","modernAnchor":"洛阳市老城区豫通街小学","ancientPosition":"大内东墙南段","metricInfo":"距宫城南墙约85米；唐代墙基发掘南北长约3米；东西残宽约3.8米；残厚约0.7-1.2米","source":"第418-419页；图5-65；GT518","gisMethod":"现代学校+距南墙距离定位","status":"可入库","primaryType":"发掘点","typeGroup":"考古工作点","keywords":"发掘点、墙","metricValues":[85.0,3.0,3.8,0.95],"metricMedian":3.4,"metricMax":85.0,"angleValues":[]},{"id":"GIS-P018","name":"大内东墙2号发掘点","geometryType":"点","geometryFamily":"点","period":"隋唐","periodGroup":"隋唐","evidenceType":"发掘","evidenceGrade":"A","modernAnchor":"洛阳市桑塔纳汽车维修中心","ancientPosition":"大内东墙中北段","metricInfo":"距宫城南墙约746米；唐代墙基发掘南北长约10.5米；东西残宽约2.1米；残厚约1.2米","source":"第419-420页；图5-66、图5-67；GT412","gisMethod":"现代单位+距南墙距离定位","status":"可入库","primaryType":"发掘点","typeGroup":"考古工作点","keywords":"发掘点、墙","metricValues":[746.0,10.5,2.1,1.2],"metricMedian":6.3,"metricMax":746.0,"angleValues":[]},{"id":"GIS-P019","name":"大内东墙3号发掘点","geometryType":"点","geometryFamily":"点","period":"隋唐","periodGroup":"隋唐","evidenceType":"发掘","evidenceGrade":"A","modernAnchor":"洛阳市起重机厂","ancientPosition":"大内东墙北段","metricInfo":"南距宫城南墙约918米；唐代墙基东西宽约2.45米","source":"第420-421页；图5-68；GT357","gisMethod":"现代单位+距南墙距离定位","status":"可入库","primaryType":"发掘点","typeGroup":"考古工作点","keywords":"发掘点、墙","metricValues":[918.0,2.45],"metricMedian":460.225,"metricMax":918.0,"angleValues":[]},{"id":"GIS-P020","name":"大内西墙4号发掘点","geometryType":"点","geometryFamily":"点","period":"隋唐","periodGroup":"隋唐","evidenceType":"发掘","evidenceGrade":"A","modernAnchor":"洛阳市第三中学","ancientPosition":"大内西墙南段；近崇庆门","metricInfo":"图5-64编号4；与崇庆门GT245有关","source":"第422页；图5-64；GT245","gisMethod":"与崇庆门控制点合并核验","status":"可入库","primaryType":"发掘点","typeGroup":"考古工作点","keywords":"发掘点、墙","metricValues":[],"metricMedian":null,"metricMax":null,"angleValues":[]},{"id":"GIS-P021","name":"大内西墙5号发掘点","geometryType":"点","geometryFamily":"点","period":"隋唐","periodGroup":"隋唐","evidenceType":"发掘","evidenceGrade":"A","modernAnchor":"洛阳玻璃集团家属区","ancientPosition":"大内西墙中南段","metricInfo":"南距宫城南墙约270米；早期西墙东西宽约4.55米；晚期残宽约1.35米","source":"第422-423页；图5-69；GT828","gisMethod":"现代小区+距南墙距离定位","status":"可入库","primaryType":"发掘点","typeGroup":"考古工作点","keywords":"发掘点、墙","metricValues":[270.0,4.55,1.35],"metricMedian":4.55,"metricMax":270.0,"angleValues":[]},{"id":"GIS-P022","name":"大内西墙6号发掘点","geometryType":"点","geometryFamily":"点","period":"隋唐","periodGroup":"隋唐","evidenceType":"发掘","evidenceGrade":"A","modernAnchor":"洛阳玻璃集团商务大楼","ancientPosition":"大内西墙中段","metricInfo":"南距宫城南墙约468米；唐代墙基宽约4.5米；墙身残宽约3.7米","source":"第423-424页；图5-70；GT815","gisMethod":"现代建筑+距南墙距离定位","status":"可入库","primaryType":"发掘点","typeGroup":"考古工作点","keywords":"发掘点、墙","metricValues":[468.0,4.5,3.7],"metricMedian":4.5,"metricMax":468.0,"angleValues":[]},{"id":"GIS-P023","name":"大内西墙7号发掘点","geometryType":"点","geometryFamily":"点","period":"隋唐","periodGroup":"隋唐","evidenceType":"发掘","evidenceGrade":"A/B","modernAnchor":"洛阳玻璃集团浮法一线","ancientPosition":"大内西墙线","metricInfo":"图5-64编号7","source":"第422页；图5-64；GT673、GT675","gisMethod":"现代厂区+图5-64配准","status":"可入库","primaryType":"发掘点","typeGroup":"考古工作点","keywords":"发掘点、墙","metricValues":[],"metricMedian":null,"metricMax":null,"angleValues":[]},{"id":"GIS-P024","name":"大内西墙8号发掘点","geometryType":"点","geometryFamily":"点","period":"隋唐","periodGroup":"隋唐","evidenceType":"发掘","evidenceGrade":"A/B","modernAnchor":"洛阳玻璃集团仓储区","ancientPosition":"大内西墙线","metricInfo":"图5-64编号8","source":"第422页；图5-64；BT205","gisMethod":"现代厂区+图5-64配准","status":"可入库","primaryType":"发掘点","typeGroup":"考古工作点","keywords":"发掘点、墙","metricValues":[],"metricMedian":null,"metricMax":null,"angleValues":[]},{"id":"GIS-B001","name":"大内东墙GT357唐代早期基址","geometryType":"点/面","geometryFamily":"复合/点组","period":"唐代早期","periodGroup":"唐","evidenceType":"发掘","evidenceGrade":"A/B","modernAnchor":"洛阳市起重机厂","ancientPosition":"位于大内东墙西侧；东边与城墙平行","metricInfo":"发掘南北长约2米；东西残宽约2.5米","source":"第421页；图5-68；GT357","gisMethod":"作为墙内建筑点位；不优先参与城墙配准","status":"可入库","primaryType":"城墙","typeGroup":"城防与城址","keywords":"墙、基址","metricValues":[2.0,2.5],"metricMedian":2.25,"metricMax":2.5,"angleValues":[]},{"id":"GIS-G001","name":"应天门","geometryType":"点/面","geometryFamily":"复合/点组","period":"隋唐；五代北宋","periodGroup":"隋唐—北宋","evidenceType":"发掘+钻探","evidenceGrade":"A","modernAnchor":"周公庙西侧；原洛阳市委党校东南；中州渠之北；定鼎南路穿过门址中部","ancientPosition":"大内南墙正中/宫城正门","metricInfo":"南侧夯土宽约17.5米；两侧间距约83米","source":"第376-381页；图5-29至图5-35；GT851等","gisMethod":"第一控制点；配准图5-30","status":"可入库","primaryType":"城门","typeGroup":"城防与城址","keywords":"门","metricValues":[17.5,83.0],"metricMedian":50.25,"metricMax":83.0,"angleValues":[]},{"id":"GIS-G002","name":"应天门朵楼/阙楼区","geometryType":"面/构件","geometryFamily":"复合/点组","period":"隋唐至北宋","periodGroup":"隋唐—北宋","evidenceType":"发掘","evidenceGrade":"A","modernAnchor":"定鼎南路两侧","ancientPosition":"南墙外侧加宽处","metricInfo":"西飞廊南北约37米；东飞廊南北约33.5米","source":"第377-381页；图5-31至图5-35","gisMethod":"应天门局部详图数字化","status":"待细化","primaryType":"城门","typeGroup":"城防与城址","keywords":"门、楼、阙、区","metricValues":[37.0,33.5],"metricMedian":35.25,"metricMax":37.0,"angleValues":[]},{"id":"GIS-G003","name":"崇庆门","geometryType":"点/面","geometryFamily":"复合/点组","period":"唐","periodGroup":"唐","evidenceType":"发掘","evidenceGrade":"A","modernAnchor":"洛阳市第三中学操场南部","ancientPosition":"大内西墙南端；坐东朝西","metricInfo":"南距大内西南角约36米；与宣政门东西相对","source":"第401-405页；图5-50至图5-52；GT245","gisMethod":"现代学校+图5-50定位","status":"可入库","primaryType":"城门","typeGroup":"城防与城址","keywords":"门","metricValues":[36.0],"metricMedian":36.0,"metricMax":36.0,"angleValues":[]},{"id":"GIS-G004","name":"宣政门","geometryType":"点/面","geometryFamily":"复合/点组","period":"唐","periodGroup":"唐","evidenceType":"发掘","evidenceGrade":"A","modernAnchor":"洛阳市老城区豫通街小学附近","ancientPosition":"大内东墙南端；坐西朝东","metricInfo":"与崇庆门东西相对","source":"第405-410页；图5-53至图5-58；GT819","gisMethod":"现代学校+图5-53定位","status":"可入库","primaryType":"城门","typeGroup":"城防与城址","keywords":"门","metricValues":[],"metricMedian":null,"metricMax":null,"angleValues":[]},{"id":"GIS-G005","name":"明德门","geometryType":"点","geometryFamily":"点","period":"唐；隋称兴教门","periodGroup":"唐；隋称兴教门","evidenceType":"钻探","evidenceGrade":"B","modernAnchor":"洛阳市老城区五贤街6号居民院内","ancientPosition":"宫城南墙偏东城门","metricInfo":"东距大内东南角约220米；西距应天门约300米","source":"第411页","gisMethod":"现代地名+相对距离定位","status":"可入库","primaryType":"城门","typeGroup":"城防与城址","keywords":"门","metricValues":[220.0,300.0],"metricMedian":260.0,"metricMax":300.0,"angleValues":[]},{"id":"GIS-G006","name":"长乐门","geometryType":"点","geometryFamily":"点","period":"唐；隋称光政门","periodGroup":"唐；隋称光政门","evidenceType":"钻探+局部发掘","evidenceGrade":"B","modernAnchor":"洛阳市西工区长乐街小学内","ancientPosition":"宫城南墙偏西城门","metricInfo":"西距大内西南角约210米；东距应天门约300米","source":"第412-413页；图5-59；图5-60","gisMethod":"与明德门对称约束；图5-59定位","status":"可入库","primaryType":"城门","typeGroup":"城防与城址","keywords":"门","metricValues":[210.0,300.0],"metricMedian":255.0,"metricMax":300.0,"angleValues":[]},{"id":"GIS-G007","name":"玄武门","geometryType":"点","geometryFamily":"点","period":"隋唐","periodGroup":"隋唐","evidenceType":"钻探","evidenceGrade":"B","modernAnchor":"洛阳市唐宫路煤厂后院车库下","ancientPosition":"大内北墙正中","metricInfo":"东距大内东墙约525米","source":"第414页","gisMethod":"现代地名+相对距离定位","status":"可入库","primaryType":"城门","typeGroup":"城防与城址","keywords":"门","metricValues":[525.0],"metricMedian":525.0,"metricMax":525.0,"angleValues":[]},{"id":"GIS-G008","name":"圆璧南门","geometryType":"点","geometryFamily":"点","period":"隋唐","periodGroup":"隋唐","evidenceType":"钻探/发掘线索","evidenceGrade":"B","modernAnchor":"原小五金厂南边一带","ancientPosition":"圆璧城南墙中部","metricInfo":"南对应天门；北对龙光门","source":"第414-415页；图5-61","gisMethod":"图5-61配准；和南北轴线约束","status":"可入库","primaryType":"城门","typeGroup":"城防与城址","keywords":"门","metricValues":[],"metricMedian":null,"metricMax":null,"angleValues":[]},{"id":"GIS-G009","name":"龙光门","geometryType":"点","geometryFamily":"点","period":"唐","periodGroup":"唐","evidenceType":"钻探","evidenceGrade":"B","modernAnchor":"西工区烧沟村东南","ancientPosition":"宫城北墙正中","metricInfo":"距城西北角约1050米","source":"第414-416页；图5-62","gisMethod":"现代地名+宫城北墙线定位","status":"可入库","primaryType":"城门","typeGroup":"城防与城址","keywords":"门","metricValues":[1050.0],"metricMedian":1050.0,"metricMax":1050.0,"angleValues":[]},{"id":"GIS-G010","name":"圆璧门","geometryType":"点","geometryFamily":"点","period":"唐","periodGroup":"唐","evidenceType":"钻探","evidenceGrade":"B","modernAnchor":"铁路分局电务段修配所院内","ancientPosition":"圆璧城与含嘉仓城之间通道","metricInfo":"门外路土宽约10米","source":"第414-416页；图5-63","gisMethod":"图5-63配准","status":"可入库","primaryType":"城门","typeGroup":"城防与城址","keywords":"门","metricValues":[10.0],"metricMedian":10.0,"metricMax":10.0,"angleValues":[]},{"id":"GIS-G011","name":"嘉豫门","geometryType":"点","geometryFamily":"点","period":"唐；隋称宝城门","periodGroup":"唐；隋称宝城门","evidenceType":"考查","evidenceGrade":"B/C","modernAnchor":"洛玻集团厂区西北部","ancientPosition":"宫城西墙","metricInfo":"距宫城西北角约670米","source":"第416页","gisMethod":"先做弱化点；待图5-29配准","status":"待复核","primaryType":"城门","typeGroup":"城防与城址","keywords":"门","metricValues":[670.0],"metricMedian":670.0,"metricMax":670.0,"angleValues":[]},{"id":"GIS-G012","name":"洛城西门","geometryType":"点","geometryFamily":"点","period":"唐","periodGroup":"唐","evidenceType":"钻探","evidenceGrade":"B","modernAnchor":"洛阳市第二实验中学院内","ancientPosition":"宫城西墙","metricInfo":"距宫城南墙角约80米","source":"第417页","gisMethod":"现代地名+相对距离定位","status":"可入库","primaryType":"城门","typeGroup":"城防与城址","keywords":"门、城","metricValues":[80.0],"metricMedian":80.0,"metricMax":80.0,"angleValues":[]},{"id":"GIS-R001","name":"宫城大内街道发掘位置总图","geometryType":"图件/点组","geometryFamily":"复合/点组","period":"唐至宋","periodGroup":"唐宋","evidenceType":"图件+文字","evidenceGrade":"A/B","modernAnchor":"图中标出唐宫东路、中州中路、定鼎北路及明堂遗址","ancientPosition":"大内内部路土遗迹1-14号位置","metricInfo":"图中比例尺0-200米；报告说明路土零散，不能完整复原大内街道布局","source":"第426-427页；图5-73","gisMethod":"作为大内街道路土的索引图和配准辅助图","status":"可入库","primaryType":"街道","typeGroup":"道路交通","keywords":"街道、城","metricValues":[100.0],"metricMedian":100.0,"metricMax":100.0,"angleValues":[]},{"id":"GIS-R002","name":"明德门内大街1号发掘点","geometryType":"线段/点","geometryFamily":"复合/点组","period":"唐；宋","periodGroup":"唐宋","evidenceType":"发掘","evidenceGrade":"A","modernAnchor":"洛阳市汽车修配件厂","ancientPosition":"明德门内南北向街道；图5-73编号1","metricInfo":"南距大内南墙46米；东距大内东墙208米；唐代路土南北向；发掘东西长36米、南北宽4米","source":"第427-428页；图5-73；图5-74；GT755","gisMethod":"现代厂址+相对距离定位；唐代路土画短线段","status":"可入库","primaryType":"发掘点","typeGroup":"考古工作点","keywords":"发掘点、门、大街","metricValues":[46.0,208.0,36.0,4.0],"metricMedian":41.0,"metricMax":208.0,"angleValues":[]},{"id":"GIS-R003","name":"明德门内大街2号发掘点","geometryType":"线段/点","geometryFamily":"复合/点组","period":"唐；宋","periodGroup":"唐宋","evidenceType":"发掘","evidenceGrade":"A","modernAnchor":"洛阳市第一汽车运输公司院内","ancientPosition":"明德门内南北向街道；图5-73编号2","metricInfo":"南距大内南墙300米；东距大内东墙210米；唐代路土南北长40米、东西宽18.1米；宋代路土东西宽24.5米","source":"第428页；图5-73；图5-75至图5-77；GT731、GT733、GT734","gisMethod":"现代单位+相对距离定位；可分唐/宋两层记录","status":"可入库","primaryType":"发掘点","typeGroup":"考古工作点","keywords":"发掘点、门、大街","metricValues":[300.0,210.0,40.0,18.1,24.5],"metricMedian":40.0,"metricMax":300.0,"angleValues":[]},{"id":"GIS-R004","name":"明德门内大街3号发掘点","geometryType":"线段/点","geometryFamily":"复合/点组","period":"唐","periodGroup":"唐","evidenceType":"发掘","evidenceGrade":"A","modernAnchor":"洛阳市汽车修配厂院内","ancientPosition":"明德门内南北向街道；图5-73编号3","metricInfo":"南距大内南墙78米；东距大内东墙183米；唐代路土南北长7米、东西宽7米；路面有4条车辙","source":"第429页；图5-73；图5-78；GT759","gisMethod":"现代厂址+相对距离定位；车辙可作为细节属性","status":"可入库","primaryType":"发掘点","typeGroup":"考古工作点","keywords":"发掘点、门、大街","metricValues":[78.0,183.0,7.0,7.0],"metricMedian":42.5,"metricMax":183.0,"angleValues":[]},{"id":"GIS-R005","name":"一号路土","geometryType":"短线/点","geometryFamily":"复合/点组","period":"唐","periodGroup":"唐","evidenceType":"发掘","evidenceGrade":"B","modernAnchor":"西工区实验小学院内","ancientPosition":"图5-73编号4-6","metricInfo":"路土东西向；分早晚两期；GT636-GT638","source":"第429页；表4；图5-73","gisMethod":"先按点组入库；方向明确后画东西向短线","status":"可入库","primaryType":"道路","typeGroup":"道路交通","keywords":"路土、路","metricValues":[],"metricMedian":null,"metricMax":null,"angleValues":[]},{"id":"GIS-R006","name":"二号路土","geometryType":"点/短线","geometryFamily":"复合/点组","period":"唐","periodGroup":"唐","evidenceType":"发掘","evidenceGrade":"B/C","modernAnchor":"洛玻集团浮法一线","ancientPosition":"图5-73编号7","metricInfo":"走向不明；发掘东西长2米、南北宽8米、厚约10厘米","source":"第429页；表4；GT687","gisMethod":"只画发掘点；不外推街道","status":"可入库","primaryType":"道路","typeGroup":"道路交通","keywords":"路土、路","metricValues":[2.0,8.0],"metricMedian":5.0,"metricMax":8.0,"angleValues":[]},{"id":"GIS-R007","name":"三号路土","geometryType":"点/短线","geometryFamily":"复合/点组","period":"唐","periodGroup":"唐","evidenceType":"发掘","evidenceGrade":"B/C","modernAnchor":"洛玻集团氮气站","ancientPosition":"图5-73编号8","metricInfo":"走向不明；可分早晚两期；早期东西残长15米、南北残宽6.3-11米","source":"第429页；表4；GT56-GT177","gisMethod":"只画发掘点/短线；不外推街道","status":"可入库","primaryType":"道路","typeGroup":"道路交通","keywords":"路土、路","metricValues":[15.0,8.65],"metricMedian":11.825,"metricMax":15.0,"angleValues":[]},{"id":"GIS-R008","name":"四号路土","geometryType":"点/短线","geometryFamily":"复合/点组","period":"唐","periodGroup":"唐","evidenceType":"发掘","evidenceGrade":"B/C","modernAnchor":"市建筑机械厂北院","ancientPosition":"图5-73编号9","metricInfo":"走向不明；分早晚两期；发掘南北长约10米，早期东西残宽5-6.7米，晚期东西宽3.5-5.5米","source":"第430页；表4；GT138、GT139","gisMethod":"只画发掘点/范围框","status":"可入库","primaryType":"道路","typeGroup":"道路交通","keywords":"路土、路","metricValues":[10.0,5.85,4.5],"metricMedian":5.85,"metricMax":10.0,"angleValues":[]},{"id":"GIS-R009","name":"五号路土","geometryType":"点/短线","geometryFamily":"复合/点组","period":"唐","periodGroup":"唐","evidenceType":"发掘","evidenceGrade":"B/C","modernAnchor":"市建筑机械厂南院","ancientPosition":"图5-73编号10","metricInfo":"走向不明；发掘南北长10米；东西宽6.3-7米；厚20-40厘米","source":"第430页；表4；GT195","gisMethod":"只画发掘点/范围框","status":"可入库","primaryType":"道路","typeGroup":"道路交通","keywords":"路土、路","metricValues":[10.0,6.65],"metricMedian":8.325,"metricMax":10.0,"angleValues":[]},{"id":"GIS-R010","name":"六号路土","geometryType":"点/短线","geometryFamily":"复合/点组","period":"唐","periodGroup":"唐","evidenceType":"发掘","evidenceGrade":"B/C","modernAnchor":"市唐宫路煤厂院内","ancientPosition":"图5-73编号11","metricInfo":"走向不明；发掘南北长8米；东西残宽1.5-3.8米；厚15厘米","source":"第430页；表4；GT221","gisMethod":"只画发掘点/范围框","status":"可入库","primaryType":"道路","typeGroup":"道路交通","keywords":"路土、路","metricValues":[8.0,2.65],"metricMedian":5.325,"metricMax":8.0,"angleValues":[]},{"id":"GIS-R011","name":"七号路土","geometryType":"短线/点","geometryFamily":"复合/点组","period":"唐；五代至北宋","periodGroup":"隋唐—北宋","evidenceType":"发掘","evidenceGrade":"B","modernAnchor":"市建筑机械厂家属院","ancientPosition":"图5-73编号12","metricInfo":"路土东西向；分早晚两期；早期为唐代，晚期为五代北宋时期","source":"第430页；表4；GT446","gisMethod":"按东西向短线入库；分期属性保留","status":"可入库","primaryType":"道路","typeGroup":"道路交通","keywords":"路土、路","metricValues":[],"metricMedian":null,"metricMax":null,"angleValues":[]},{"id":"GIS-R012","name":"八号路土","geometryType":"点/短线","geometryFamily":"复合/点组","period":"唐","periodGroup":"唐","evidenceType":"发掘","evidenceGrade":"B/C","modernAnchor":"市建筑机械厂家属院","ancientPosition":"图5-73编号13","metricInfo":"走向不明；分早晚两期；早期东西长3米、南北残宽7.2米，晚期东西最长6.5米、南北宽2.4米","source":"第430页；表4；GT312、GT313","gisMethod":"只画发掘点/范围框","status":"可入库","primaryType":"道路","typeGroup":"道路交通","keywords":"路土、路","metricValues":[3.0,7.2,6.5,2.4],"metricMedian":4.75,"metricMax":7.2,"angleValues":[]},{"id":"GIS-R013","name":"九号路土","geometryType":"短线/点","geometryFamily":"复合/点组","period":"唐","periodGroup":"唐","evidenceType":"发掘","evidenceGrade":"B","modernAnchor":"洛玻16-18号住宅楼","ancientPosition":"图5-73编号14","metricInfo":"路土南北向；发掘南北长10米、东西宽1.2-2.5米；路面清理出一条车辙","source":"第430页；表4；GT641","gisMethod":"按南北向短线入库；车辙作为细节属性","status":"可入库","primaryType":"道路","typeGroup":"道路交通","keywords":"路土、路","metricValues":[10.0,1.85],"metricMedian":5.925,"metricMax":10.0,"angleValues":[]},{"id":"GIS-X001","name":"宫城大内中区主要遗迹位置示意图","geometryType":"图件/索引","geometryFamily":"复合/点组","period":"隋唐至北宋","periodGroup":"隋唐—北宋","evidenceType":"图件+文字","evidenceGrade":"B","modernAnchor":"图中标出应天门、长乐门、明德门、崇庆门、宣政门、玄武门","ancientPosition":"大内中区轴线建筑、乾元门、永泰门、明堂、东廊、西廊、陶光园南廊","metricInfo":"示意大内中区南北轴线与东西廊格局","source":"第446-447页；图5-89","gisMethod":"作为轴线叙事总图；不直接作为精确边界","status":"可入库","primaryType":"城址/范围","typeGroup":"城防与城址","keywords":"城、区","metricValues":[],"metricMedian":null,"metricMax":null,"angleValues":[]},{"id":"GIS-X002","name":"宫城大内中区轴线建筑钻探遗迹分布图","geometryType":"图件/点组","geometryFamily":"复合/点组","period":"隋唐；北宋","periodGroup":"隋唐—北宋","evidenceType":"钻探+图件","evidenceGrade":"A/B","modernAnchor":"图中有比例尺0-50米","ancientPosition":"大内中区轴线建筑基址组","metricInfo":"隋唐时期基址6处；北宋时期基址8处","source":"第448-449页；图5-90","gisMethod":"作为轴线建筑点/面数字化底图","status":"可入库","primaryType":"城址/范围","typeGroup":"城防与城址","keywords":"城、区","metricValues":[],"metricMedian":null,"metricMax":null,"angleValues":[]},{"id":"GIS-X003","name":"隋唐一号基址","geometryType":"面/线段","geometryFamily":"复合/点组","period":"隋唐","periodGroup":"隋唐","evidenceType":"钻探","evidenceGrade":"A/B","modernAnchor":"洛阳国安建筑集团院内","ancientPosition":"应天门北约234米","metricInfo":"基址东西向，方向约92度；探出东西长约160米、南北宽约36米；疑为乾元门及乾元门步廊基址","source":"第448页；图5-90","gisMethod":"按长条面入库；并与乾元门步廊合并核验","status":"可入库","primaryType":"建筑基址","typeGroup":"建筑遗构","keywords":"基址","metricValues":[160.0,36.0],"metricMedian":98.0,"metricMax":160.0,"angleValues":[92.0]},{"id":"GIS-X004","name":"隋唐二号基址","geometryType":"面","geometryFamily":"面","period":"隋唐","periodGroup":"隋唐","evidenceType":"钻探","evidenceGrade":"B","modernAnchor":"洛阳市公交公司和洛阳市印刷厂院内","ancientPosition":"隋唐一号基址北约135米","metricInfo":"南北长约40米；东西残宽约39米","source":"第448页；图5-90","gisMethod":"图5-90配准后画范围面","status":"可入库","primaryType":"建筑基址","typeGroup":"建筑遗构","keywords":"基址","metricValues":[40.0,39.0],"metricMedian":39.5,"metricMax":40.0,"angleValues":[]},{"id":"GIS-X005","name":"隋唐三号基址","geometryType":"面","geometryFamily":"面","period":"隋唐","periodGroup":"隋唐","evidenceType":"钻探","evidenceGrade":"B","modernAnchor":"洛阳市印刷厂院北部","ancientPosition":"隋唐二号基址北约16米","metricInfo":"东西长约102.5米；南北残宽42-47米；北边中部外凸约5米","source":"第448页；图5-90","gisMethod":"图5-90配准后画范围面","status":"可入库","primaryType":"建筑基址","typeGroup":"建筑遗构","keywords":"基址","metricValues":[102.5,44.5,5.0],"metricMedian":44.5,"metricMax":102.5,"angleValues":[]},{"id":"GIS-X006","name":"隋唐四号基址","geometryType":"面组","geometryFamily":"复合/点组","period":"隋唐","periodGroup":"隋唐","evidenceType":"钻探","evidenceGrade":"B","modernAnchor":"洛阳市唐宫路煤厂院内","ancientPosition":"隋唐三号基址东北","metricInfo":"由四排东西向长方形基址和两端东西廊房组成；北基址东西宽约80.5米、南北长约89米","source":"第448-449页；图5-90","gisMethod":"先画组合范围；后续拆分子基址","status":"可入库","primaryType":"建筑基址","typeGroup":"建筑遗构","keywords":"基址","metricValues":[80.5,89.0],"metricMedian":84.75,"metricMax":89.0,"angleValues":[]},{"id":"GIS-X007","name":"隋唐五号基址","geometryType":"面","geometryFamily":"面","period":"隋唐","periodGroup":"隋唐","evidenceType":"钻探","evidenceGrade":"B","modernAnchor":"洛阳市纺织品联合仓库院内","ancientPosition":"隋唐四号基址约14.5米处","metricInfo":"凸字形；东西长约50米；南北中部最宽约30.8米","source":"第449页；图5-90","gisMethod":"图5-90配准后画范围面","status":"可入库","primaryType":"建筑基址","typeGroup":"建筑遗构","keywords":"基址","metricValues":[50.0,30.8],"metricMedian":40.4,"metricMax":50.0,"angleValues":[]},{"id":"GIS-X008","name":"隋唐六号基址","geometryType":"面","geometryFamily":"面","period":"隋唐","periodGroup":"隋唐","evidenceType":"钻探","evidenceGrade":"B","modernAnchor":"洛阳市纺织品联合仓库院内","ancientPosition":"隋唐三号基址西北；与隋唐五号基址东西对称","metricInfo":"东西长约47米；南北宽约29米","source":"第449页；图5-90","gisMethod":"图5-90配准后画范围面","status":"可入库","primaryType":"建筑基址","typeGroup":"建筑遗构","keywords":"基址","metricValues":[47.0,29.0],"metricMedian":38.0,"metricMax":47.0,"angleValues":[]},{"id":"GIS-X009","name":"大内东廊","geometryType":"线/面","geometryFamily":"复合/点组","period":"唐；宋","periodGroup":"唐宋","evidenceType":"发掘","evidenceGrade":"A","modernAnchor":"洛阳建筑机械厂南院；定鼎路附近","ancientPosition":"应天门东西两侧；东廊南北向，南接大内南墙，北抵宫城正殿东侧北面","metricInfo":"东西廊东西相距约200米；GT716距大内南墙140米、距大内东墙420米；GT194距大内南墙180米、距大内东墙400米","source":"第451-453页；图5-91至图5-93；GT716、GT194、GT195","gisMethod":"按南北向廊线/廊基入库；水渠另列","status":"可入库","primaryType":"建筑基址","typeGroup":"建筑遗构","keywords":"廊","metricValues":[200.0,140.0,420.0,180.0,400.0],"metricMedian":200.0,"metricMax":420.0,"angleValues":[]},{"id":"GIS-X010","name":"大内西廊","geometryType":"线/面","geometryFamily":"复合/点组","period":"唐","periodGroup":"唐","evidenceType":"发掘","evidenceGrade":"A","modernAnchor":"中州中路与定鼎南路交叉路口","ancientPosition":"应天门东西两侧；西廊南北向，南接大内南墙，北抵宫城正殿西侧北面","metricInfo":"GT854A等南距大内南墙228米、东距大内东墙620米；西廊分唐代早期、中期、晚期三期","source":"第454-457页；图5-94至图5-98；GT854A、GT854B、GT854AG1、GT854AG2、GT922","gisMethod":"按南北向廊线/廊基入库；分期属性保留","status":"可入库","primaryType":"建筑基址","typeGroup":"建筑遗构","keywords":"廊","metricValues":[228.0,620.0],"metricMedian":424.0,"metricMax":620.0,"angleValues":[]},{"id":"GIS-X011","name":"永泰门步廊","geometryType":"线/面","geometryFamily":"复合/点组","period":"唐","periodGroup":"唐","evidenceType":"发掘","evidenceGrade":"A","modernAnchor":"定鼎南路和周公路交叉路口","ancientPosition":"东起大内东廊；西抵大内西廊；南距应天门约110米","metricInfo":"GT852、GT853；东距大内东墙约580-590米；南距大内南墙约93-113米；唐代早期与晚期沿用","source":"第473-475页；图5-91、图5-111、图5-112；GT852、GT853","gisMethod":"画东西向线/面；连接东西廊","status":"可入库","primaryType":"城门","typeGroup":"城防与城址","keywords":"门、廊","metricValues":[585.0,103.0],"metricMedian":344.0,"metricMax":585.0,"angleValues":[]},{"id":"GIS-X012","name":"永泰门南侧水渠","geometryType":"线","geometryFamily":"线","period":"唐","periodGroup":"唐","evidenceType":"发掘","evidenceGrade":"A","modernAnchor":"定鼎南路西侧；应天门内","ancientPosition":"位于永泰门步廊南侧；东西向","metricInfo":"南距应天门约86米；北距永泰门步廊约24米；GT853南距大内南墙93米、东距大内东墙590米","source":"第474-475页；图5-111、图5-112；GT853","gisMethod":"作为水系/排水设施单独入库","status":"可入库","primaryType":"城门","typeGroup":"城防与城址","keywords":"门、水渠、渠","metricValues":[86.0,24.0,93.0,590.0],"metricMedian":89.5,"metricMax":590.0,"angleValues":[]},{"id":"GIS-X013","name":"乾元门","geometryType":"点/面","geometryFamily":"复合/点组","period":"隋唐","periodGroup":"隋唐","evidenceType":"发掘+图件","evidenceGrade":"A","modernAnchor":"洛阳市国安建设集团门附近","ancientPosition":"宫城正殿所在宫院南面正门；位于宫城轴线上，南对应天门，北直宫城正殿明堂","metricInfo":"南距应天门234米；北距明堂210米；南距大内南墙234米；东距大内东墙512米；GT347-GT353","source":"第476页；图5-113；GT347-GT353","gisMethod":"中轴线核心控制点；优先配准","status":"可入库","primaryType":"城门","typeGroup":"城防与城址","keywords":"门","metricValues":[234.0,210.0,234.0,512.0],"metricMedian":234.0,"metricMax":512.0,"angleValues":[]},{"id":"GIS-X014","name":"明堂","geometryType":"点/面","geometryFamily":"复合/点组","period":"唐","periodGroup":"唐","evidenceType":"发掘+图件","evidenceGrade":"A","modernAnchor":"定鼎北路与中州路交叉口东北","ancientPosition":"位于宫城大内居中位置；处在宫城轴线上","metricInfo":"南距应天门445米；南距大内南墙445米；东距大内东墙510米；GT264-GT279","source":"第479页；图5-89、图5-90；GT264-GT279","gisMethod":"中轴线核心控制点；优先配准","status":"可入库","primaryType":"其他","typeGroup":"其他","keywords":"","metricValues":[445.0,445.0,510.0],"metricMedian":445.0,"metricMax":510.0,"angleValues":[]},{"id":"GIS-DOC001","name":"东隔城范围","geometryType":"面","geometryFamily":"面","period":"隋唐","periodGroup":"隋唐","evidenceType":"整理摘录","evidenceGrade":"B/C","modernAnchor":"老城区公安分局；百业大市场；五金工具厂；坛角小学；唐宫东路住宅小区；洛阳机电公司；中州路南沿","ancientPosition":"大内东侧隔城区域","metricInfo":"南北约970米","source":"20260707 考古报告.doc","gisMethod":"作为第3册补充线索；需回查页码、图号和边界","status":"待回查","primaryType":"城址/范围","typeGroup":"城防与城址","keywords":"范围、城","metricValues":[970.0],"metricMedian":970.0,"metricMax":970.0,"angleValues":[]},{"id":"GIS-DOC002","name":"东隔城东墙","geometryType":"线/点组","geometryFamily":"复合/点组","period":"隋唐","periodGroup":"隋唐","evidenceType":"整理摘录","evidenceGrade":"B","modernAnchor":"老城区公安分局；百业大市场；五金工具厂；坛角小学；唐宫东路住宅小区；洛阳机电公司院内；中州路南沿","ancientPosition":"东隔城东界","metricInfo":"7次发掘；南北约970米","source":"20260707 考古报告.doc","gisMethod":"按发掘点组约束墙线；需回查原报告","status":"待回查","primaryType":"城墙","typeGroup":"城防与城址","keywords":"墙、城","metricValues":[970.0],"metricMedian":970.0,"metricMax":970.0,"angleValues":[]},{"id":"GIS-DOC003","name":"东隔城北墙","geometryType":"线/点","geometryFamily":"复合/点组","period":"隋唐","periodGroup":"隋唐","evidenceType":"整理摘录","evidenceGrade":"B/C","modernAnchor":"铸造厂内","ancientPosition":"东隔城北界","metricInfo":"1次发掘","source":"20260707 考古报告.doc","gisMethod":"先作线索点；需回查图件","status":"待回查","primaryType":"城墙","typeGroup":"城防与城址","keywords":"墙、城","metricValues":[],"metricMedian":null,"metricMax":null,"angleValues":[]},{"id":"GIS-DOC004","name":"安宁门","geometryType":"点/面","geometryFamily":"复合/点组","period":"隋唐","periodGroup":"隋唐","evidenceType":"整理摘录","evidenceGrade":"B/C","modernAnchor":"铸造厂院内","ancientPosition":"东隔城门址","metricInfo":"发掘线索","source":"20260707 考古报告.doc","gisMethod":"先作城门点；需回查门址平面","status":"待回查","primaryType":"城门","typeGroup":"城防与城址","keywords":"门","metricValues":[],"metricMedian":null,"metricMax":null,"angleValues":[]},{"id":"GIS-DOC005","name":"东隔城一号街道","geometryType":"线/点组","geometryFamily":"复合/点组","period":"隋唐","periodGroup":"隋唐","evidenceType":"整理摘录","evidenceGrade":"B","modernAnchor":"百业大市场院内；坛角小学院内；唐宫东路商住楼下","ancientPosition":"东隔城内部街道","metricInfo":"1条街道","source":"20260707 考古报告.doc","gisMethod":"按点组入库；需回查走向和宽度","status":"待回查","primaryType":"街道","typeGroup":"道路交通","keywords":"街道、城","metricValues":[],"metricMedian":null,"metricMax":null,"angleValues":[]},{"id":"GIS-DOC006","name":"东隔城一号隔墙","geometryType":"线/点组","geometryFamily":"复合/点组","period":"隋唐","periodGroup":"隋唐","evidenceType":"整理摘录","evidenceGrade":"B","modernAnchor":"老城区；第二木工厂；百业大市场；五金工具厂；第二运输公司；坛角小学；唐宫东路住宅小区；中州路南沿","ancientPosition":"东隔城内部隔墙","metricInfo":"宽约2.75-3.1米；多次发掘","source":"20260707 考古报告.doc","gisMethod":"可作为内部空间分隔线索；需回查原报告","status":"待回查","primaryType":"隔墙","typeGroup":"城防与城址","keywords":"隔墙、墙、城","metricValues":[2.925],"metricMedian":2.925,"metricMax":2.925,"angleValues":[]},{"id":"GIS-DOC007","name":"东隔城二号隔墙","geometryType":"线/点","geometryFamily":"复合/点组","period":"隋唐","periodGroup":"隋唐","evidenceType":"整理摘录","evidenceGrade":"B/C","modernAnchor":"房管局西关马路街住宅区院内","ancientPosition":"东隔城内部隔墙","metricInfo":"1道隔墙","source":"20260707 考古报告.doc","gisMethod":"先作线索点；需回查走向","status":"待回查","primaryType":"隔墙","typeGroup":"城防与城址","keywords":"隔墙、墙、城","metricValues":[],"metricMedian":null,"metricMax":null,"angleValues":[]},{"id":"GIS-DOC008","name":"东隔城基址组","geometryType":"点/面组","geometryFamily":"复合/点组","period":"隋唐","periodGroup":"隋唐","evidenceType":"整理摘录","evidenceGrade":"B/C","modernAnchor":"运输公司儿童医院内；老城区房管局西关马路街住宅区院内","ancientPosition":"东隔城内部基址","metricInfo":"3座基址；一号、二号在运输公司儿童医院内，三号在房管局西关马路街住宅区院内","source":"20260707 考古报告.doc","gisMethod":"按基址组入库；需拆分子对象","status":"待回查","primaryType":"建筑基址","typeGroup":"建筑遗构","keywords":"基址、城","metricValues":[],"metricMedian":null,"metricMax":null,"angleValues":[]},{"id":"GIS-DOC009","name":"东隔城水渠组","geometryType":"线/点组","geometryFamily":"复合/点组","period":"隋唐","periodGroup":"隋唐","evidenceType":"整理摘录","evidenceGrade":"B/C","modernAnchor":"老城区西关粮点院内；洛阳市运输公司儿童医院内","ancientPosition":"东隔城内部水渠","metricInfo":"2道水渠","source":"20260707 考古报告.doc","gisMethod":"作为水系补充线索；需回查走向和宽度","status":"待回查","primaryType":"水渠","typeGroup":"水系园林","keywords":"水渠、渠、城","metricValues":[],"metricMedian":null,"metricMax":null,"angleValues":[]},{"id":"GIS-DOC010","name":"东夹城范围","geometryType":"面","geometryFamily":"面","period":"隋唐","periodGroup":"隋唐","evidenceType":"整理摘录","evidenceGrade":"B/C","modernAnchor":"老城区公安分局；第二运输公司；黄金房地产开发公司商品住宅小区","ancientPosition":"大内东侧夹城","metricInfo":"南北长约970米；东西宽约180米；四面皆有城墙","source":"20260707 考古报告.doc","gisMethod":"补宫城东侧外围结构；需回查边界","status":"待回查","primaryType":"城址/范围","typeGroup":"城防与城址","keywords":"范围、城","metricValues":[970.0,180.0],"metricMedian":575.0,"metricMax":970.0,"angleValues":[]},{"id":"GIS-DOC011","name":"东夹城一号街道","geometryType":"线/点组","geometryFamily":"复合/点组","period":"隋唐","periodGroup":"隋唐","evidenceType":"整理摘录","evidenceGrade":"B/C","modernAnchor":"老城区公安分局；第二运输公司院内","ancientPosition":"东夹城内部街道","metricInfo":"2个发掘点","source":"20260707 考古报告.doc","gisMethod":"按点组入库；需回查走向","status":"待回查","primaryType":"街道","typeGroup":"道路交通","keywords":"街道、城","metricValues":[],"metricMedian":null,"metricMax":null,"angleValues":[]},{"id":"GIS-DOC012","name":"东夹城二号街道","geometryType":"线/点","geometryFamily":"复合/点组","period":"隋唐","periodGroup":"隋唐","evidenceType":"整理摘录","evidenceGrade":"B/C","modernAnchor":"黄金房地产开发公司商品住宅小区院内","ancientPosition":"东夹城内部街道","metricInfo":"街道线索","source":"20260707 考古报告.doc","gisMethod":"先作线索点；需回查原报告","status":"待回查","primaryType":"街道","typeGroup":"道路交通","keywords":"街道、城","metricValues":[],"metricMedian":null,"metricMax":null,"angleValues":[]},{"id":"GIS-DOC013","name":"东夹城隔墙组","geometryType":"线/点组","geometryFamily":"复合/点组","period":"隋唐","periodGroup":"隋唐","evidenceType":"整理摘录","evidenceGrade":"B/C","modernAnchor":"洛阳市铸造厂院内；黄金房地产开发公司商品住宅小区院内","ancientPosition":"东夹城内部隔墙","metricInfo":"2道隔墙","source":"20260707 考古报告.doc","gisMethod":"按隔墙点组入库；需回查走向","status":"待回查","primaryType":"隔墙","typeGroup":"城防与城址","keywords":"隔墙、墙、城","metricValues":[],"metricMedian":null,"metricMax":null,"angleValues":[]},{"id":"GIS-DOC014","name":"东夹城基址","geometryType":"点/面","geometryFamily":"复合/点组","period":"隋唐","periodGroup":"隋唐","evidenceType":"整理摘录","evidenceGrade":"B/C","modernAnchor":"二号隔墙东侧","ancientPosition":"东夹城内部基址","metricInfo":"基址线索","source":"20260707 考古报告.doc","gisMethod":"需回查具体位置和尺寸","status":"待回查","primaryType":"建筑基址","typeGroup":"建筑遗构","keywords":"基址、城","metricValues":[],"metricMedian":null,"metricMax":null,"angleValues":[]},{"id":"GIS-DOC015","name":"西隔城范围","geometryType":"面","geometryFamily":"面","period":"隋唐","periodGroup":"隋唐","evidenceType":"整理摘录","evidenceGrade":"B/C","modernAnchor":"洛玻集团唐二小区；洛阳玻璃集团宾馆；浮法一线；浮法二线；铁路支线；高压炉房","ancientPosition":"大内西侧隔城","metricInfo":"南北约970米","source":"20260707 考古报告.doc","gisMethod":"补宫城西侧外围结构；需回查边界","status":"待回查","primaryType":"城址/范围","typeGroup":"城防与城址","keywords":"范围、城","metricValues":[970.0],"metricMedian":970.0,"metricMax":970.0,"angleValues":[]},{"id":"GIS-DOC016","name":"西隔城西墙","geometryType":"线/点组","geometryFamily":"复合/点组","period":"隋唐","periodGroup":"隋唐","evidenceType":"整理摘录","evidenceGrade":"B","modernAnchor":"洛玻集团唐二小区东南隅；道南路南侧；洛阳玻璃集团宾馆；浮法一线；浮法二线；铁路支线；高压炉房及其北侧院内","ancientPosition":"西隔城西界","metricInfo":"6次发掘；全长约970米；南起洛玻集团唐二小区东南隅，北抵道南路南侧","source":"20260707 考古报告.doc","gisMethod":"按发掘点组约束墙线；需回查原报告","status":"待回查","primaryType":"城墙","typeGroup":"城防与城址","keywords":"墙、城","metricValues":[970.0],"metricMedian":970.0,"metricMax":970.0,"angleValues":[]},{"id":"GIS-DOC017","name":"西隔城东墙","geometryType":"线/点","geometryFamily":"复合/点组","period":"隋唐","periodGroup":"隋唐","evidenceType":"整理摘录","evidenceGrade":"B/C","modernAnchor":"洛阳玻璃集团厂区内","ancientPosition":"西隔城东界","metricInfo":"墙线线索","source":"20260707 考古报告.doc","gisMethod":"先作线索线；需回查图件","status":"待回查","primaryType":"城墙","typeGroup":"城防与城址","keywords":"墙、城","metricValues":[],"metricMedian":null,"metricMax":null,"angleValues":[]},{"id":"GIS-DOC018","name":"西隔城街道","geometryType":"线/点组","geometryFamily":"复合/点组","period":"隋唐","periodGroup":"隋唐","evidenceType":"整理摘录","evidenceGrade":"B/C","modernAnchor":"洛阳玻璃集团铁路专线；洛阳玻璃集团二线成品库；洛阳玻璃集团厂区北部","ancientPosition":"西隔城内部街道","metricInfo":"3次发掘","source":"20260707 考古报告.doc","gisMethod":"按点组入库；需回查走向和宽度","status":"待回查","primaryType":"街道","typeGroup":"道路交通","keywords":"街道、城","metricValues":[],"metricMedian":null,"metricMax":null,"angleValues":[]},{"id":"GIS-DOC019","name":"西隔城隔墙组","geometryType":"线/点组","geometryFamily":"复合/点组","period":"隋唐","periodGroup":"隋唐","evidenceType":"整理摘录","evidenceGrade":"B/C","modernAnchor":"洛阳玻璃集团厂区北部；洛阳玻璃集团二线成品库","ancientPosition":"西隔城内部隔墙","metricInfo":"2道隔墙线索","source":"20260707 考古报告.doc","gisMethod":"需回查具体走向","status":"待回查","primaryType":"隔墙","typeGroup":"城防与城址","keywords":"隔墙、墙、城","metricValues":[],"metricMedian":null,"metricMax":null,"angleValues":[]},{"id":"GIS-DOC020","name":"西隔城基址组","geometryType":"点/面组","geometryFamily":"复合/点组","period":"隋唐","periodGroup":"隋唐","evidenceType":"整理摘录","evidenceGrade":"B/C","modernAnchor":"洛阳玻璃集团唐二住宅小区；洛阳玻璃集团浮法二线东北隅；洛阳玻璃集团高压锅房附近；洛阳玻璃集团厂区内","ancientPosition":"西隔城内部基址","metricInfo":"5座基址","source":"20260707 考古报告.doc","gisMethod":"按基址组入库；后续拆分子对象","status":"待回查","primaryType":"建筑基址","typeGroup":"建筑遗构","keywords":"基址、城","metricValues":[],"metricMedian":null,"metricMax":null,"angleValues":[]},{"id":"GIS-DOC021","name":"九洲池遗址范围","geometryType":"面","geometryFamily":"面","period":"唐宋","periodGroup":"唐宋","evidenceType":"整理摘录","evidenceGrade":"B/C","modernAnchor":"洛阳玻璃集团厂区西北隅","ancientPosition":"宫城西隔城中北部","metricInfo":"当前考古资料不能准确界定范围","source":"20260707 考古报告.doc","gisMethod":"作为九洲池弱范围；需回查第3册九洲池章节","status":"待回查","primaryType":"园池","typeGroup":"水系园林","keywords":"九洲池、池、范围","metricValues":[],"metricMedian":null,"metricMax":null,"angleValues":[]},{"id":"GIS-DOC022","name":"九洲池水道组","geometryType":"线/点组","geometryFamily":"复合/点组","period":"唐宋","periodGroup":"唐宋","evidenceType":"整理摘录","evidenceGrade":"B/C","modernAnchor":"洛阳玻璃集团厂区东北部；洛阳玻璃集团浮法三线成品库；洛阳玻璃集团浮法一线；洛阳玻璃集团厂区北部","ancientPosition":"九洲池内部水道","metricInfo":"7条水道","source":"20260707 考古报告.doc","gisMethod":"作为宫苑水系重点线索；需拆分一至七号水道","status":"待回查","primaryType":"水道","typeGroup":"水系园林","keywords":"水道、九洲池、池","metricValues":[],"metricMedian":null,"metricMax":null,"angleValues":[]},{"id":"GIS-DOC023","name":"九洲池池岸","geometryType":"线/面","geometryFamily":"复合/点组","period":"唐宋","periodGroup":"唐宋","evidenceType":"整理摘录","evidenceGrade":"B/C","modernAnchor":"洛阳玻璃厂平板车间成品库西部","ancientPosition":"九洲池池岸","metricInfo":"池岸线索","source":"20260707 考古报告.doc","gisMethod":"需回查池岸形态和范围","status":"待回查","primaryType":"池岸","typeGroup":"水系园林","keywords":"池岸、九洲池、池","metricValues":[],"metricMedian":null,"metricMax":null,"angleValues":[]},{"id":"GIS-DOC024","name":"九洲池岛屿组","geometryType":"面组","geometryFamily":"复合/点组","period":"唐宋","periodGroup":"唐宋","evidenceType":"整理摘录","evidenceGrade":"C","modernAnchor":"暂无明确现代锚点","ancientPosition":"九洲池内部岛屿","metricInfo":"6座岛屿线索","source":"20260707 考古报告.doc","gisMethod":"暂不落精确面；待回查","status":"待回查","primaryType":"岛屿","typeGroup":"水系园林","keywords":"岛屿、九洲池、池","metricValues":[],"metricMedian":null,"metricMax":null,"angleValues":[]},{"id":"GIS-DOC025","name":"九洲池基址组","geometryType":"点/面组","geometryFamily":"复合/点组","period":"唐宋","periodGroup":"唐宋","evidenceType":"整理摘录","evidenceGrade":"B/C","modernAnchor":"洛阳玻璃集团浮法三线北侧；浮法三线成品库；浮法三线；洛阳玻璃集团厂区北部","ancientPosition":"九洲池及其周边基址","metricInfo":"8座基址；1-3号在池内岛屿，4号南侧，5号西南侧，6-8号东侧","source":"20260707 考古报告.doc","gisMethod":"按基址组入库；后续拆分","status":"待回查","primaryType":"建筑基址","typeGroup":"建筑遗构","keywords":"基址、九洲池、池","metricValues":[],"metricMedian":null,"metricMax":null,"angleValues":[]},{"id":"GIS-DOC026","name":"九洲池南侧引水渠组","geometryType":"线/点组","geometryFamily":"复合/点组","period":"唐宋","periodGroup":"唐宋","evidenceType":"整理摘录","evidenceGrade":"B/C","modernAnchor":"洛阳玻璃集团浮法一线范围内；唐宫中路北侧洛阳玻璃集团浮法一线车间","ancientPosition":"九洲池南侧区","metricInfo":"2条引水渠","source":"20260707 考古报告.doc","gisMethod":"作为水系线索；需回查走向","status":"待回查","primaryType":"水渠","typeGroup":"水系园林","keywords":"引水渠、水渠、渠、九洲池、池","metricValues":[],"metricMedian":null,"metricMax":null,"angleValues":[]},{"id":"GIS-DOC027","name":"九洲池南侧池岸","geometryType":"线/面","geometryFamily":"复合/点组","period":"唐宋","periodGroup":"唐宋","evidenceType":"整理摘录","evidenceGrade":"B/C","modernAnchor":"唐宫中路以南；原洛阳玻璃集团灯光球场位置","ancientPosition":"九洲池南侧区","metricInfo":"池岸线索","source":"20260707 考古报告.doc","gisMethod":"需回查边界","status":"待回查","primaryType":"池岸","typeGroup":"水系园林","keywords":"池岸、九洲池、池","metricValues":[],"metricMedian":null,"metricMax":null,"angleValues":[]},{"id":"GIS-DOC028","name":"九洲池南侧岛屿组","geometryType":"面组","geometryFamily":"复合/点组","period":"唐宋","periodGroup":"唐宋","evidenceType":"整理摘录","evidenceGrade":"C","modernAnchor":"唐宫中路以北原洛阳玻璃集团浮法一线西部；唐宫中路以南原洛阳玻璃集团灯光球场位置","ancientPosition":"九洲池南侧区","metricInfo":"2个岛屿；范围尚未确定","source":"20260707 考古报告.doc","gisMethod":"暂作弱证据，不画精确边界","status":"待回查","primaryType":"岛屿","typeGroup":"水系园林","keywords":"岛屿、九洲池、池","metricValues":[],"metricMedian":null,"metricMax":null,"angleValues":[]},{"id":"GIS-DOC029","name":"九洲池南侧基址","geometryType":"点/面","geometryFamily":"复合/点组","period":"唐宋","periodGroup":"唐宋","evidenceType":"整理摘录","evidenceGrade":"B/C","modernAnchor":"唐宫中路以南；原洛阳玻璃集团灯光球场位置","ancientPosition":"九洲池南侧区","metricInfo":"1座基址","source":"20260707 考古报告.doc","gisMethod":"先作点位线索；需回查尺寸","status":"待回查","primaryType":"建筑基址","typeGroup":"建筑遗构","keywords":"基址、九洲池、池","metricValues":[],"metricMedian":null,"metricMax":null,"angleValues":[]},{"id":"GIS-DOC030","name":"九洲池环岛路","geometryType":"线/点","geometryFamily":"复合/点组","period":"唐宋","periodGroup":"唐宋","evidenceType":"整理摘录","evidenceGrade":"B/C","modernAnchor":"唐宫中路以北；原洛阳玻璃集团浮法一线西部","ancientPosition":"九洲池南侧区","metricInfo":"环岛路线索","source":"20260707 考古报告.doc","gisMethod":"作为宫苑道路线索；需回查走向","status":"待回查","primaryType":"道路","typeGroup":"道路交通","keywords":"环岛路、路、九洲池、池","metricValues":[],"metricMedian":null,"metricMax":null,"angleValues":[]},{"id":"GIS-DOC031","name":"西夹城范围","geometryType":"面","geometryFamily":"面","period":"隋唐","periodGroup":"隋唐","evidenceType":"整理摘录","evidenceGrade":"B/C","modernAnchor":"洛阳市西工区中部","ancientPosition":"宫城西侧夹城","metricInfo":"平面南北向长方形；南北长约970米；东西宽约180米","source":"20260707 考古报告.doc","gisMethod":"补宫城西侧外围结构；需回查边界","status":"待回查","primaryType":"城址/范围","typeGroup":"城防与城址","keywords":"范围、城","metricValues":[970.0,180.0],"metricMedian":575.0,"metricMax":970.0,"angleValues":[]},{"id":"GIS-DOC032","name":"西夹城东墙","geometryType":"线/点","geometryFamily":"复合/点组","period":"隋唐","periodGroup":"隋唐","evidenceType":"整理摘录","evidenceGrade":"B/C","modernAnchor":"玻璃厂北部","ancientPosition":"西夹城东界","metricInfo":"城墙线索","source":"20260707 考古报告.doc","gisMethod":"先作线索线；需回查图件","status":"待回查","primaryType":"城墙","typeGroup":"城防与城址","keywords":"墙、城","metricValues":[],"metricMedian":null,"metricMax":null,"angleValues":[]},{"id":"GIS-DOC033","name":"嘉豫门补充线索","geometryType":"点","geometryFamily":"点","period":"唐","periodGroup":"唐","evidenceType":"整理摘录","evidenceGrade":"B/C","modernAnchor":"金谷园村东面；陇海铁路南侧沿宫城西墙向南","ancientPosition":"宫城西墙相关门址","metricInfo":"城门线索","source":"20260707 考古报告.doc","gisMethod":"与GIS-G011互证；需回查精确位置","status":"待回查","primaryType":"城门","typeGroup":"城防与城址","keywords":"门","metricValues":[],"metricMedian":null,"metricMax":null,"angleValues":[]},{"id":"GIS-DOC034","name":"西夹城街道组","geometryType":"线/点组","geometryFamily":"复合/点组","period":"唐宋","periodGroup":"唐宋","evidenceType":"整理摘录","evidenceGrade":"B/C","modernAnchor":"洛阳玻璃集团唐二小区；洛阳玻璃集团宾馆南楼附近；洛阳玻璃集团唐三小区；洛阳玻璃集团高压锅炉房2号蓄渣池附近","ancientPosition":"西夹城内部街道","metricInfo":"3条街道","source":"20260707 考古报告.doc","gisMethod":"按街道组入库；需拆分一至三号街道","status":"待回查","primaryType":"街道","typeGroup":"道路交通","keywords":"街道、城","metricValues":[],"metricMedian":null,"metricMax":null,"angleValues":[]},{"id":"GIS-DOC035","name":"西夹城基址组","geometryType":"点/面组","geometryFamily":"复合/点组","period":"唐宋","periodGroup":"唐宋","evidenceType":"整理摘录","evidenceGrade":"B/C","modernAnchor":"洛阳玻璃集团宾馆南楼附近；洛阳玻璃集团唐四小区；洛阳玻璃集团高压锅炉房2号蓄渣池附近；洛阳玻璃集团原料车间；洛阳玻璃集团芒硝库","ancientPosition":"西夹城内部基址","metricInfo":"7座基址","source":"20260707 考古报告.doc","gisMethod":"按基址组入库；后续拆分","status":"待回查","primaryType":"建筑基址","typeGroup":"建筑遗构","keywords":"基址、城","metricValues":[],"metricMedian":null,"metricMax":null,"angleValues":[]},{"id":"GIS-DOC036","name":"西夹城水渠组","geometryType":"线/点组","geometryFamily":"复合/点组","period":"唐宋","periodGroup":"唐宋","evidenceType":"整理摘录","evidenceGrade":"B/C","modernAnchor":"西夹城北墙中部；洛阳玻璃集团唐四小区","ancientPosition":"西夹城内部水渠","metricInfo":"4条水渠；一号水渠南北向，南距宫城南墙970米","source":"20260707 考古报告.doc","gisMethod":"作为水系补充线索；需回查走向","status":"待回查","primaryType":"水渠","typeGroup":"水系园林","keywords":"水渠、渠、城","metricValues":[970.0],"metricMedian":970.0,"metricMax":970.0,"angleValues":[]},{"id":"GIS-DOC037","name":"曜仪城范围","geometryType":"面","geometryFamily":"面","period":"唐宋","periodGroup":"唐宋","evidenceType":"整理摘录","evidenceGrade":"B/C","modernAnchor":"洛阳市陇海铁路与春都路之间区域","ancientPosition":"玄武城北侧","metricInfo":"东西长约2100米；南北宽约134米；平面东西向长方形；四面皆有城墙","source":"20260707 考古报告.doc","gisMethod":"补宫城北部城制结构；需回查边界","status":"待回查","primaryType":"城址/范围","typeGroup":"城防与城址","keywords":"范围、城","metricValues":[2100.0,134.0],"metricMedian":1117.0,"metricMax":2100.0,"angleValues":[]},{"id":"GIS-DOC038","name":"曜仪门","geometryType":"点/面","geometryFamily":"复合/点组","period":"唐宋","periodGroup":"唐宋","evidenceType":"整理摘录","evidenceGrade":"B/C","modernAnchor":"曜仪城南墙","ancientPosition":"曜仪城南墙门址","metricInfo":"钻探到门址","source":"20260707 考古报告.doc","gisMethod":"与玄武城北向通道关系待核","status":"待回查","primaryType":"城门","typeGroup":"城防与城址","keywords":"门","metricValues":[],"metricMedian":null,"metricMax":null,"angleValues":[]},{"id":"GIS-DOC039","name":"曜仪城街道","geometryType":"线/点","geometryFamily":"复合/点组","period":"唐","periodGroup":"唐","evidenceType":"整理摘录","evidenceGrade":"B/C","modernAnchor":"洛阳市印染厂院内","ancientPosition":"曜仪城内部街道","metricInfo":"唐代街道1条","source":"20260707 考古报告.doc","gisMethod":"先作点位线索；需回查走向","status":"待回查","primaryType":"街道","typeGroup":"道路交通","keywords":"街道、城","metricValues":[],"metricMedian":null,"metricMax":null,"angleValues":[]},{"id":"GIS-DOC040","name":"玄武城范围","geometryType":"面","geometryFamily":"面","period":"隋唐","periodGroup":"隋唐","evidenceType":"整理摘录","evidenceGrade":"B/C","modernAnchor":"洛阳市道南路两侧","ancientPosition":"大内北侧","metricInfo":"东西长约2100米；南北宽约280米；南墙居中为玄武门，北墙居中为曜仪门","source":"20260707 考古报告.doc","gisMethod":"与GIS-A005互证；需回查边界","status":"待回查","primaryType":"城址/范围","typeGroup":"城防与城址","keywords":"范围、城","metricValues":[2100.0,280.0],"metricMedian":1190.0,"metricMax":2100.0,"angleValues":[]},{"id":"GIS-DOC041","name":"玄武城南墙","geometryType":"线/点组","geometryFamily":"复合/点组","period":"隋唐","periodGroup":"隋唐","evidenceType":"整理摘录","evidenceGrade":"B","modernAnchor":"洛阳市果品公司院内及其西侧解剖沟；洛阳玻璃集团造箱厂板库院内；起重机厂院内；洛阳市二运二分公司","ancientPosition":"玄武城南界","metricInfo":"多次发掘","source":"20260707 考古报告.doc","gisMethod":"按发掘点组约束墙线；需回查原报告","status":"待回查","primaryType":"城墙","typeGroup":"城防与城址","keywords":"墙、城","metricValues":[],"metricMedian":null,"metricMax":null,"angleValues":[]},{"id":"GIS-DOC042","name":"玄武城北墙","geometryType":"线/点组","geometryFamily":"复合/点组","period":"隋唐","periodGroup":"隋唐","evidenceType":"整理摘录","evidenceGrade":"B","modernAnchor":"印染厂；春都集团科技公司；洛阳汽车配件公司；洛阳外贸加工厂","ancientPosition":"玄武城北界","metricInfo":"多个发掘点","source":"20260707 考古报告.doc","gisMethod":"按发掘点组约束墙线；需回查原报告","status":"待回查","primaryType":"城墙","typeGroup":"城防与城址","keywords":"墙、城","metricValues":[],"metricMedian":null,"metricMax":null,"angleValues":[]},{"id":"GIS-DOC043","name":"玄武门补充线索","geometryType":"点/面","geometryFamily":"复合/点组","period":"隋唐","periodGroup":"隋唐","evidenceType":"整理摘录","evidenceGrade":"B","modernAnchor":"洛阳起重机厂北侧/煤厂北侧","ancientPosition":"宫城轴线上的重要坐标","metricInfo":"玄武城南墙门址缺口宽约7.1米","source":"20260707 考古报告.doc","gisMethod":"与GIS-G007互证；需回查精确图件","status":"待回查","primaryType":"城门","typeGroup":"城防与城址","keywords":"门","metricValues":[7.1],"metricMedian":7.1,"metricMax":7.1,"angleValues":[]},{"id":"GIS-DOC044","name":"玄武城街道组","geometryType":"线/点组","geometryFamily":"复合/点组","period":"唐","periodGroup":"唐","evidenceType":"整理摘录","evidenceGrade":"B/C","modernAnchor":"平顶山梨园煤矿驻洛办事处院内；洛阳市冷冻机械厂院内","ancientPosition":"玄武城内部街道","metricInfo":"2条街道","source":"20260707 考古报告.doc","gisMethod":"按点组入库；需回查走向","status":"待回查","primaryType":"街道","typeGroup":"道路交通","keywords":"街道、城","metricValues":[],"metricMedian":null,"metricMax":null,"angleValues":[]},{"id":"GIS-DOC045","name":"玄武城水渠组","geometryType":"线/点组","geometryFamily":"复合/点组","period":"唐宋","periodGroup":"唐宋","evidenceType":"整理摘录","evidenceGrade":"B/C","modernAnchor":"起重机厂北部；玄武城南墙北侧；洛阳二运二分公司综合住宅楼东部；起重机厂院内；梨园煤矿院内；洛阳玻璃集团造箱厂院内","ancientPosition":"玄武城内部水渠","metricInfo":"3条水渠","source":"20260707 考古报告.doc","gisMethod":"补北部水系线索；需回查走向和分期","status":"待回查","primaryType":"水渠","typeGroup":"水系园林","keywords":"水渠、渠、城","metricValues":[],"metricMedian":null,"metricMax":null,"angleValues":[]},{"id":"GIS-DOC046","name":"圆璧城范围","geometryType":"面","geometryFamily":"面","period":"隋唐","periodGroup":"隋唐","evidenceType":"整理摘录","evidenceGrade":"B/C","modernAnchor":"邙山南麓二级台地","ancientPosition":"曜仪城北侧","metricInfo":"平面略呈东西向长方形；东西长约2100米；西端南北宽约450米，东端南北宽约530米","source":"20260707 考古报告.doc","gisMethod":"与GIS-A006互证；修正圆璧城范围","status":"待回查","primaryType":"城址/范围","typeGroup":"城防与城址","keywords":"范围、城","metricValues":[2100.0,450.0,530.0],"metricMedian":530.0,"metricMax":2100.0,"angleValues":[]},{"id":"GIS-DOC047","name":"圆璧城北墙","geometryType":"线","geometryFamily":"线","period":"隋唐","periodGroup":"隋唐","evidenceType":"整理摘录","evidenceGrade":"B/C","modernAnchor":"高冈山；岳村东北隅；春都集团厂区东北侧；洛阳木工厂院内","ancientPosition":"圆璧城北界","metricInfo":"东西约2100米；东起岳村东北隅，西抵春都集团厂区东北侧","source":"20260707 考古报告.doc","gisMethod":"补圆璧城北墙线索；需回查图件","status":"待回查","primaryType":"城墙","typeGroup":"城防与城址","keywords":"墙、城","metricValues":[2100.0],"metricMedian":2100.0,"metricMax":2100.0,"angleValues":[]},{"id":"GIS-DOC048","name":"圆璧城南墙","geometryType":"线","geometryFamily":"线","period":"隋唐","periodGroup":"隋唐","evidenceType":"整理摘录","evidenceGrade":"B/C","modernAnchor":"曜仪城北墙","ancientPosition":"圆璧城南界","metricInfo":"与曜仪城北墙相关","source":"20260707 考古报告.doc","gisMethod":"与曜仪城边界联动核验","status":"待回查","primaryType":"城墙","typeGroup":"城防与城址","keywords":"墙、城","metricValues":[],"metricMedian":null,"metricMax":null,"angleValues":[]},{"id":"GIS-DOC049","name":"龙光门补充线索","geometryType":"点","geometryFamily":"点","period":"唐","periodGroup":"唐","evidenceType":"整理摘录","evidenceGrade":"B/C","modernAnchor":"建校小五金厂东北角","ancientPosition":"圆璧城相关门址","metricInfo":"城门线索","source":"20260707 考古报告.doc","gisMethod":"与GIS-G009互证；需回查原报告","status":"待回查","primaryType":"城门","typeGroup":"城防与城址","keywords":"门","metricValues":[],"metricMedian":null,"metricMax":null,"angleValues":[]},{"id":"GIS-DOC050","name":"圆璧门补充线索","geometryType":"点/面组","geometryFamily":"复合/点组","period":"唐","periodGroup":"唐","evidenceType":"整理摘录","evidenceGrade":"B/C","modernAnchor":"洛阳市铁路电务段修配所院内；洛阳市邮电局道北路营业所院内","ancientPosition":"圆璧城东墙/南墙门址","metricInfo":"圆璧南门在洛阳城中轴线上","source":"20260707 考古报告.doc","gisMethod":"与GIS-G008、GIS-G010互证；需拆分东墙门和南门","status":"待回查","primaryType":"城门","typeGroup":"城防与城址","keywords":"门","metricValues":[],"metricMedian":null,"metricMax":null,"angleValues":[]},{"id":"GIS-DOC051","name":"圆璧城街道与隔墙","geometryType":"线/点组","geometryFamily":"复合/点组","period":"唐宋","periodGroup":"唐宋","evidenceType":"整理摘录","evidenceGrade":"B/C","modernAnchor":"洛阳市种子公司家属院内","ancientPosition":"圆璧城内部","metricInfo":"1条街道；2道隔墙","source":"20260707 考古报告.doc","gisMethod":"作为圆璧城内部结构线索；需回查走向","status":"待回查","primaryType":"隔墙","typeGroup":"城防与城址","keywords":"隔墙、墙、街道、城","metricValues":[],"metricMedian":null,"metricMax":null,"angleValues":[]}],"groupOrder":["城防与城址","考古工作点","道路交通","建筑遗构","水系园林","空间分区","其他"],"groupCounts":{"城防与城址":57,"空间分区":1,"考古工作点":27,"道路交通":18,"建筑遗构":14,"其他":1,"水系园林":10},"typeCounts":{"城址/范围":15,"空间分区":1,"城墙":16,"发掘点":27,"城门":21,"街道":8,"道路":10,"建筑基址":14,"其他":1,"隔墙":5,"水渠":4,"园池":1,"水道":1,"池岸":2,"岛屿":2},"geometryCounts":{"面":18,"复合/点组":71,"线":5,"点":34},"periodCounts":{"隋唐":75,"唐代早期":1,"隋唐；五代北宋":1,"隋唐至北宋":2,"唐":23,"唐；隋称兴教门":1,"唐；隋称光政门":1,"唐；隋称宝城门":1,"唐至宋":1,"唐；宋":3,"唐；五代至北宋":1,"隋唐；北宋":1,"唐宋":17},"periodGroupCounts":{"隋唐":75,"唐":24,"隋唐—北宋":5,"唐；隋称兴教门":1,"唐；隋称光政门":1,"唐；隋称宝城门":1,"唐宋":21},"statusCounts":{"待配准":8,"待核":1,"可入库":66,"待细化":1,"待复核":1,"待回查":51},"gradeCounts":{"A/B":15,"B":25,"B/C":53,"C":3,"A":32},"sizeDistribution":[{"label":"0–5","count":23},{"label":"5–10","count":15},{"label":"10–20","count":10},{"label":"20–50","count":16},{"label":"50–100","count":11},{"label":"100–200","count":11},{"label":"200–500","count":21},{"label":"500–1000","count":17},{"label":"1000+","count":14}],"keywords":[{"label":"城","count":65},{"label":"墙","count":45},{"label":"发掘点","count":27},{"label":"门","count":24},{"label":"基址","count":13},{"label":"范围","count":10},{"label":"街道","count":9},{"label":"路土","count":9},{"label":"隔墙","count":5},{"label":"水渠","count":5},{"label":"大街","count":3},{"label":"廊","count":3},{"label":"楼","count":2},{"label":"岛屿","count":2},{"label":"池岸","count":2},{"label":"环岛路","count":1},{"label":"分区","count":1},{"label":"水道","count":1}],"angles":[92.0,96.0,2.0,2.0,92.0],"summary":{"recordCount":128,"groupCount":7,"typeCount":15,"geometryFamilyCount":4,"periodLabelCount":13,"metricCount":138,"angleCount":5}};
+
+const SVG_NS = "http://www.w3.org/2000/svg";
+const chart = document.getElementById("chart");
+const tooltip = document.getElementById("tooltip");
+
+const palettes = {
+  geometry: {
+    "点":"#5f9f55",
+    "线":"#e4a04c",
+    "面":"#728fa8",
+    "复合/点组":"#a97999"
+  },
+  period: {
+    "隋唐":"#7f2f34",
+    "唐":"#d7974a",
+    "唐宋":"#638f82",
+    "隋唐—北宋":"#8a7998",
+    "未标注":"#9b9488"
+  },
+  status: {
+    "可入库":"#638f82",
+    "待回查":"#c99875",
+    "待配准":"#9c7895",
+    "待核":"#8c8578",
+    "待细化":"#b2a878",
+    "待复核":"#7c8790"
+  },
+  grade: {
+    "A":"#4f7f78",
+    "A/B":"#729688",
+    "B":"#b08a59",
+    "B/C":"#9c7895",
+    "C":"#8e776d"
+  }
+};
+
+let colorMode = "geometry";
+let focusGroup = null;
+let activeType = null;
+
+function el(name, attrs={}, parent=chart){
+  const node = document.createElementNS(SVG_NS, name);
+  for(const [key,value] of Object.entries(attrs)){
+    if(key === "text") node.textContent = value;
+    else node.setAttribute(key, value);
+  }
+  if(parent) parent.appendChild(node);
+  return node;
+}
+function htmlEscape(value){
+  return String(value ?? "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+  }[c]));
+}
+function seededUnit(str){
+  let h=2166136261;
+  for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}
+  return ((h>>>0)%100000)/100000;
+}
+function modeValue(record, mode=colorMode){
+  if(mode==="geometry") return record.geometryFamily;
+  if(mode==="period") return record.periodGroup;
+  if(mode==="status") return record.status;
+  return record.evidenceGrade;
+}
+function colorForRecord(record, mode=colorMode){
+  const p=palettes[mode];
+  return p[modeValue(record,mode)] || "#8d8578";
+}
+function dominantColor(records, mode=colorMode){
+  const counts={};
+  records.forEach(r=>{const v=modeValue(r,mode);counts[v]=(counts[v]||0)+1});
+  const entry=Object.entries(counts).sort((a,b)=>b[1]-a[1])[0];
+  return palettes[mode][entry?.[0]] || "#8d8578";
+}
+function median(values){
+  if(!values.length) return null;
+  const s=[...values].sort((a,b)=>a-b);
+  const m=Math.floor(s.length/2);
+  return s.length%2?s[m]:(s[m-1]+s[m])/2;
+}
+function metricY(value){
+  const top=138, bottom=626;
+  if(value==null || !Number.isFinite(value)) return 674;
+  const min=.8, max=2500;
+  const t=(Math.log10(Math.max(min,Math.min(max,value)))-Math.log10(min))/(Math.log10(max)-Math.log10(min));
+  return bottom - t*(bottom-top);
+}
+function showTooltip(event, record){
+  tooltip.innerHTML = `
+    <div class="id">${htmlEscape(record.id)}</div>
+    <h4>${htmlEscape(record.name)}</h4>
+    <dl>
+      <dt>对象类型</dt><dd>${htmlEscape(record.typeGroup)} / ${htmlEscape(record.primaryType)}</dd>
+      <dt>几何类型</dt><dd>${htmlEscape(record.geometryType)} · ${htmlEscape(record.geometryFamily)}</dd>
+      <dt>时段</dt><dd>${htmlEscape(record.period)}</dd>
+      <dt>尺度信息</dt><dd>${htmlEscape(record.metricInfo || "未记录")}</dd>
+      <dt>证据</dt><dd>${htmlEscape(record.evidenceType)} · ${htmlEscape(record.evidenceGrade)}</dd>
+      <dt>状态</dt><dd>${htmlEscape(record.status)}</dd>
+      <dt>古代位置</dt><dd>${htmlEscape(record.ancientPosition || "—")}</dd>
+    </dl>`;
+  tooltip.style.display="block";
+  moveTooltip(event);
+}
+function moveTooltip(event){
+  const pad=18;
+  const w=tooltip.offsetWidth||286,h=tooltip.offsetHeight||260;
+  let x=event.clientX+16,y=event.clientY+16;
+  if(x+w+pad>window.innerWidth)x=event.clientX-w-16;
+  if(y+h+pad>window.innerHeight)y=event.clientY-h-16;
+  tooltip.style.left=x+"px";tooltip.style.top=y+"px";
+}
+function hideTooltip(){tooltip.style.display="none"}
+
+function buildSummary(){
+  const entries=[
+    [DATA.summary.recordCount,"对象记录"],
+    [DATA.summary.groupCount,"对象大类"],
+    [DATA.summary.typeCount,"对象类型"],
+    [DATA.summary.geometryFamilyCount,"几何族"],
+    [DATA.summary.metricCount,"米制数值"],
+    [DATA.summary.periodLabelCount,"时段标签"]
+  ];
+  document.getElementById("summaryGrid").innerHTML=entries.map(([v,l])=>
+    `<div class="metric"><strong>${v}</strong><span>${l}</span></div>`
+  ).join("");
+}
+function buildSizeMini(){
+  const root=document.getElementById("sizeMini");
+  const max=Math.max(...DATA.sizeDistribution.map(d=>d.count));
+  root.innerHTML=DATA.sizeDistribution.map(d=>
+    `<div class="size-bar" title="${d.label} 米：${d.count} 项" data-label="${d.label}" style="height:${18+78*d.count/max}%"></div>`
+  ).join("");
+}
+function buildRose(){
+  const rose=document.getElementById("roseMini");
+  const cx=80,cy=80,maxR=61;
+  [18,32,46,60].forEach(r=>el("circle",{cx,cy,r,fill:"none",stroke:"rgba(78,67,58,.18)","stroke-width":1},rose));
+  [0,45,90,135].forEach(deg=>{
+    const a=deg*Math.PI/180;
+    el("line",{x1:cx-Math.cos(a)*maxR,y1:cy-Math.sin(a)*maxR,x2:cx+Math.cos(a)*maxR,y2:cy+Math.sin(a)*maxR,stroke:"rgba(78,67,58,.20)","stroke-width":1},rose);
+  });
+  const axial=[...DATA.angles,...DATA.angles.map(a=>(a+180)%360)];
+  const bins=[0,90,180,270].map(angle=>({
+    angle,
+    count:axial.filter(a=>{
+      let diff=Math.abs(((a-angle+180)%360)-180);
+      return diff<=22.5;
+    }).length
+  }));
+  const max=Math.max(...bins.map(b=>b.count),1);
+  bins.forEach(b=>{
+    const a=(b.angle-90)*Math.PI/180;
+    const half=18*Math.PI/180;
+    const r=20+(maxR-20)*(b.count/max);
+    const p1=[cx+20*Math.cos(a-half),cy+20*Math.sin(a-half)];
+    const p2=[cx+r*Math.cos(a-half),cy+r*Math.sin(a-half)];
+    const p3=[cx+r*Math.cos(a+half),cy+r*Math.sin(a+half)];
+    const p4=[cx+20*Math.cos(a+half),cy+20*Math.sin(a+half)];
+    el("polygon",{points:[p1,p2,p3,p4].map(p=>p.join(",")).join(" "),fill:"rgba(127,47,52,.58)"},rose);
+  });
+  [["N",80,10],["E",151,84],["S",80,157],["W",8,84]].forEach(([t,x,y])=>el("text",{x,y,text:t,"text-anchor":"middle","font-size":9,fill:"#776c61"},rose));
+}
+
+function buildChart(){
+  chart.innerHTML="";
+  const W=1420,H=900;
+  const left=48,right=34;
+  const plotTop=138,plotBottom=626;
+  const noMetricY=674;
+  const rasterTop=733;
+  const rasterRows=[740,758,776,794];
+  const groupLabelY=855;
+  const groups=DATA.groupOrder;
+  const colW=(W-left-right)/groups.length;
+
+  // Top keyword frequency ribbon
+  el("text",{x:left,y:24,text:"对象名称关键词词频","font-size":11,"font-weight":700,fill:"#4c423a"});
+  el("text",{x:left+126,y:24,text:"高频词以短线长度表示","font-size":8,fill:"#8b8074"});
+  const kw=DATA.keywords.slice(0,12);
+  const kwMax=Math.max(...kw.map(d=>d.count));
+  const kwStart=left+238;
+  const kwCell=(W-kwStart-right)/kw.length;
+  kw.forEach((d,i)=>{
+    const x=kwStart+i*kwCell;
+    el("line",{x1:x,y1:42,x2:x+kwCell*.68,y2:42,stroke:"rgba(73,63,55,.20)","stroke-width":1});
+    el("line",{x1:x,y1:42,x2:x+kwCell*.68*(d.count/kwMax),y2:42,stroke:"#7f2f34","stroke-width":2.1});
+    el("text",{x,y:58,text:d.label,class:"keyword-label"});
+    el("text",{x,y:68,text:d.count,class:"keyword-count"});
+  });
+
+  // Horizontal scale/grid
+  const ticks=[1,5,10,50,100,500,1000,2500];
+  ticks.forEach(v=>{
+    const y=metricY(v);
+    el("line",{x1:left,y1:y,x2:W-right,y2:y,class:"grid-line"});
+    el("text",{x:W-right+4,y:y+3,text:v>=1000?(v/1000)+" km":v+" m",class:"axis-label"});
+  });
+  el("line",{x1:left,y1:noMetricY,x2:W-right,y2:noMetricY,class:"grid-line"});
+  el("text",{x:W-right+4,y:noMetricY+3,text:"未量化",class:"axis-label"});
+
+  // Raster labels
+  ["时段","几何","状态","证据"].forEach((label,i)=>{
+    el("text",{x:left-8,y:rasterRows[i]+6,text:label,class:"tiny","text-anchor":"end"});
+  });
+  el("line",{x1:left,y1:rasterTop-8,x2:W-right,y2:rasterTop-8,stroke:"rgba(70,60,50,.32)","stroke-width":1});
+
+  const groupRecords={};
+  groups.forEach(g=>groupRecords[g]=DATA.records.filter(r=>r.typeGroup===g));
+
+  // Columns, group clusters, raster
+  groups.forEach((group,gi)=>{
+    const x0=left+gi*colW;
+    const x1=x0+colW;
+    const cx=(x0+x1)/2;
+    const recs=groupRecords[group];
+    const types=[...new Set(recs.map(r=>r.primaryType))].sort((a,b)=>{
+      const ca=recs.filter(r=>r.primaryType===a).length;
+      const cb=recs.filter(r=>r.primaryType===b).length;
+      return cb-ca;
+    });
+
+    const groupLayer=el("g",{"data-group":group,class:"group-column"});
+    el("line",{x1:x0,y1:82,x2:x0,y2:842,class:"grid-line"},groupLayer);
+    if(gi===groups.length-1) el("line",{x1:x1,y1:82,x2:x1,y2:842,class:"grid-line"},groupLayer);
+
+    el("text",{x:cx,y:91,text:String(recs.length).padStart(2,"0"),"text-anchor":"middle","font-size":12,"font-weight":700,fill:"#7f2f34"},groupLayer);
+    el("text",{x:cx,y:105,text:"records","text-anchor":"middle",class:"tiny"},groupLayer);
+
+    // summary horizontal line at type group total position
+    const groupY=plotBottom-(recs.length/Math.max(...Object.values(DATA.groupCounts)))*(plotBottom-plotTop)*.34;
+    el("line",{x1:x0+8,y1:groupY,x2:x1-8,y2:groupY,class:"dotted"},groupLayer);
+
+    const offsets=types.map((_,i)=>{
+      if(types.length===1)return 0;
+      const step=Math.min(48,(colW-40)/(types.length-1));
+      return (i-(types.length-1)/2)*step;
+    });
+
+    types.forEach((type,ti)=>{
+      const typeRecs=recs.filter(r=>r.primaryType===type);
+      const metricVals=typeRecs.flatMap(r=>r.metricValues);
+      const med=median(metricVals);
+      const min=metricVals.length?Math.min(...metricVals):null;
+      const max=metricVals.length?Math.max(...metricVals):null;
+      const bx=cx+offsets[ti];
+      const by=metricY(med);
+      const radius=12+Math.sqrt(typeRecs.length)*5.6;
+
+      const typeKey=group+"::"+type;
+      const activeShift=gi===0?86:(gi===groups.length-1?-86:0);
+      const typeLayer=el("g",{class:"type-cluster","data-type-key":typeKey,"data-group":group,"data-active-shift":activeShift},groupLayer);
+
+      // range / whisker
+      if(min!==null && max!==null){
+        const yMin=metricY(min),yMax=metricY(max);
+        el("line",{x1:bx,y1:yMax,x2:bx,y2:yMin,stroke:"rgba(67,58,50,.40)","stroke-width":1},typeLayer);
+        el("line",{x1:bx-4,y1:yMax,x2:bx+4,y2:yMax,stroke:"rgba(67,58,50,.40)","stroke-width":1},typeLayer);
+        el("line",{x1:bx-4,y1:yMin,x2:bx+4,y2:yMin,stroke:"rgba(67,58,50,.40)","stroke-width":1},typeLayer);
+      }
+
+      const bubbleColor=dominantColor(typeRecs);
+      [radius+17,radius+9].forEach((rr,index)=>{
+        el("circle",{cx:bx,cy:by,r:rr,fill:bubbleColor,opacity:index===0?.055:.09},typeLayer);
+      });
+      const bubble=el("circle",{cx:bx,cy:by,r:radius,fill:bubbleColor,opacity:.58,stroke:"rgba(255,255,255,.70)","stroke-width":1.2,class:"type-bubble","data-type":type,"data-type-key":typeKey},typeLayer);
+      bubble.addEventListener("click",e=>{e.stopPropagation();activeType=activeType===typeKey?null:typeKey;focusGroup=activeType?group:null;applyFocus()});
+
+      el("circle",{cx:bx,cy:by,r:Math.max(2.4,radius*.12),fill:"#f0ead7",opacity:.95,"pointer-events":"none"},typeLayer);
+
+      // Object satellites
+      typeRecs.forEach((record,ri)=>{
+        const golden=2.399963229728653;
+        const rr=radius+8+Math.sqrt(ri)*3.15;
+        const angle=ri*golden+seededUnit(record.id)*.6;
+        const px=bx+Math.cos(angle)*rr;
+        const py=by+Math.sin(angle)*rr*.90;
+        const ux=px-bx,uy=py-by;
+        const expand=2.10+Math.min(.62,typeRecs.length/18);
+        const sat=el("g",{class:"satellite","data-record":record.id,"data-group":group,"data-type-key":typeKey,"data-dx":(ux*(expand-1)).toFixed(2),"data-dy":(uy*(expand-1)).toFixed(2)},typeLayer);
+        el("line",{x1:bx-Number(sat.getAttribute("data-dx")),y1:by-Number(sat.getAttribute("data-dy")),x2:px,y2:py,class:"satellite-line"},sat);
+        const dot=el("circle",{
+          cx:px,cy:py,r:2.4+(record.metricMax?Math.min(1.9,Math.log10(record.metricMax+1)*.38):0),
+          fill:colorForRecord(record),opacity:.94,class:"object-dot",
+          "data-record":record.id,"data-group":group
+        },sat);
+        const rightSide=ux>=0;
+        el("text",{x:px+(rightSide?7:-7),y:py+3,text:record.name,"text-anchor":rightSide?"start":"end",class:"satellite-label"},sat);
+        dot.addEventListener("mouseenter",e=>showTooltip(e,record));
+        dot.addEventListener("mousemove",moveTooltip);
+        dot.addEventListener("mouseleave",hideTooltip);
+      });
+
+      const labelY=by-radius-9;
+      el("text",{x:bx,y:labelY,text:type,"text-anchor":"middle",class:"type-label"},typeLayer);
+      el("text",{x:bx,y:labelY+10,text:`${typeRecs.length} · ${med==null?"无尺度":(med>=1000?(med/1000).toFixed(2)+" km":med.toFixed(med<10?1:0)+" m")}`,"text-anchor":"middle",class:"type-count"},typeLayer);
+    });
+
+    // bottom object raster
+    const sorted=[...recs].sort((a,b)=>{
+      const pa=a.periodGroup.localeCompare(b.periodGroup,"zh-CN");
+      if(pa!==0)return pa;
+      return (b.metricMax||0)-(a.metricMax||0);
+    });
+    const cellW=Math.max(1.1,(colW-18)/Math.max(sorted.length,1));
+    sorted.forEach((record,ri)=>{
+      const x=x0+9+ri*cellW;
+      const rowValues=[
+        palettes.period[record.periodGroup]||"#9a9184",
+        palettes.geometry[record.geometryFamily]||"#9a9184",
+        palettes.status[record.status]||"#9a9184",
+        palettes.grade[record.evidenceGrade]||"#9a9184"
+      ];
+      rowValues.forEach((fill,rj)=>{
+        const cell=el("rect",{x,y:rasterRows[rj],width:Math.max(1,cellW-.35),height:11,fill,opacity:.78,class:"raster-cell","data-record":record.id,"data-group":group},groupLayer);
+        cell.addEventListener("mouseenter",e=>showTooltip(e,record));
+        cell.addEventListener("mousemove",moveTooltip);
+        cell.addEventListener("mouseleave",hideTooltip);
+      });
+    });
+
+    // group labels
+    const title=el("text",{x:cx,y:groupLabelY,text:group,"text-anchor":"middle",class:"group-label","data-group":group},groupLayer);
+    title.addEventListener("click",e=>{e.stopPropagation();activeType=null;focusGroup=focusGroup===group?null:group;applyFocus()});
+    el("text",{x:cx,y:groupLabelY+15,text:`${recs.length} records · ${types.length} types`,"text-anchor":"middle",class:"group-count"},groupLayer);
+  });
+
+  // Section captions
+  const focusNote=el("text",{x:W-right-8,y:132,text:"单击类型气泡展开单条遗址",class:"type-focus-note","text-anchor":"end"});
+
+  el("text",{x:left,y:120,text:"米制尺度（对数轴）","font-size":9,"font-weight":600,fill:"#6f6459"});
+  el("text",{x:left,y:718,text:"逐条记录编码","font-size":9,"font-weight":600,fill:"#6f6459"});
+
+  // tiny geometry distribution line at lower right
+  const geomEntries=Object.entries(DATA.geometryCounts).sort((a,b)=>b[1]-a[1]);
+  let gx=W-right-8;
+  [...geomEntries].reverse().forEach(([name,count])=>{
+    const width=count/128*248;
+    gx-=width;
+    el("rect",{x:gx,y:116,width,height:5,fill:palettes.geometry[name]||"#999",opacity:.82});
+  });
+  el("text",{x:W-right-250,y:110,text:"几何族总体占比","font-size":8,fill:"#81766b"});
+
+  chart.addEventListener("click",()=>{focusGroup=null;activeType=null;applyFocus()});
+  applyFocus();
+}
+function applyFocus(){
+  document.querySelectorAll("#chart [data-group]").forEach(node=>{
+    const g=node.getAttribute("data-group");
+    node.classList.toggle("focused-out",Boolean(focusGroup&&g!==focusGroup));
+  });
+  document.querySelectorAll("#chart .type-cluster").forEach(cluster=>{
+    const key=cluster.getAttribute("data-type-key");
+    const active=Boolean(activeType&&key===activeType);
+    cluster.classList.toggle("type-active",active);if(active)cluster.parentNode.appendChild(cluster);
+    cluster.classList.toggle("type-dim",Boolean(activeType&&!active));
+    const shift=Number(cluster.getAttribute("data-active-shift")||0);cluster.style.transform=active?`translate(${shift}px,0) scale(1.18)`:"translate(0,0) scale(1)";
+    cluster.querySelectorAll(".satellite").forEach(sat=>{
+      const dx=Number(sat.getAttribute("data-dx")||0),dy=Number(sat.getAttribute("data-dy")||0);
+      sat.style.transform=active?`translate(${dx}px,${dy}px)`:"translate(0,0)";
+    });
+  });
+  const note=document.querySelector("#chart .type-focus-note");
+  if(note){note.textContent=activeType?"单击空白处收回展开":"单击类型气泡展开单条遗址";note.classList.toggle("visible",true)}
+}
+function recolor(){
+  document.querySelectorAll(".mode-btn").forEach(btn=>btn.classList.toggle("active",btn.dataset.mode===colorMode));
+  buildChart();
+}
+document.querySelectorAll(".mode-btn").forEach(btn=>{
+  btn.addEventListener("click",()=>{
+    colorMode=btn.dataset.mode;
+    recolor();
+  });
+});
+
+buildSummary();
+buildSizeMini();
+buildRose();
+buildChart();
+</script>
+</body>
+</html>

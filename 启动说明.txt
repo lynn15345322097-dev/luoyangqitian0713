@@ -1,0 +1,18 @@
+隋唐洛阳城遗址网站｜Windows 启动说明（修复版）
+
+1. 必须先把 ZIP 完整解压到普通文件夹。
+2. 打开解压后的文件夹，双击 start.bat。
+3. 黑色窗口会直接显示 Website: http://127.0.0.1:随机端口/index.html。
+4. 浏览器会自动打开。使用网站期间不要关闭黑色窗口。
+
+本版本的 start.bat 直接运行压缩包内置的本地服务器程序：
+- 不要求安装 Python；
+- 不依赖复杂的 PowerShell 启动命令；
+- 自动选择空闲端口；
+- 自动打开默认浏览器。
+
+若安全软件拦截 LuoyangServer.exe：
+- 可双击 start-powershell.bat 使用 PowerShell 备用启动器；
+- 或在 Windows 安全提示中确认该文件来自本项目压缩包后选择允许运行。
+
+不要在 ZIP 压缩包预览窗口中直接运行 start.bat。

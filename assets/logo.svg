@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" role="img" aria-label="隋唐洛阳城遗址标志">
+  <circle cx="80" cy="80" r="68" fill="none" stroke="currentColor" stroke-width="10"/>
+  <path d="M42 86 L118 86 L110 115 L50 115 Z" fill="currentColor"/>
+  <path d="M53 65 H107 C110 69 113 72 118 73 C112 79 104 80 96 79 H64 C56 80 48 79 42 73 C47 72 51 69 53 65 Z" fill="currentColor"/>
+  <path d="M62 82 V67 H72 V82 M88 82 V67 H98 V82" fill="none" stroke="#f8f5ef" stroke-width="6" stroke-linecap="square"/>
+  <path d="M58 99 H102 M52 116 H108 M45 132 H115" stroke="#f8f5ef" stroke-width="7" stroke-linecap="round"/>
+  <path d="M24 106 H46 M114 106 H136" stroke="currentColor" stroke-width="9" stroke-linecap="round"/>
+</svg>
